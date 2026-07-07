@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Controle Automotivo</title>
+<style>
+  :root {
+    --bg: #0B0F19;
+    --card: #111827;
+    --card-l: #1E293B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --dim: #64748B;
+    --border: #334155;
+    --neon-blue: #3B82F6;
+    --neon-green: #10B981;
+    --neon-red: #EF4444;
+    --neon-yellow: #FBBF24;
+    --neon-orange: #F97316;
+    --neon-purple: #8B5CF6;
+    --neon-cyan: #06B6D4;
+    --neon-pink: #EC4899;
+    --neon-teal: #14B8A6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1E3A5F 0%, var(--bg) 100%);
+    border-bottom: 2px solid var(--neon-blue);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Section titles */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 20px 0 10px;
+  }
+  .section-title.red { color: var(--neon-red); }
+
+  /* Grid */
+  .grid { display: grid; gap: 10px; }
+  .grid-6 { grid-template-columns: repeat(6, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  @media (max-width: 900px) {
+    .grid-6 { grid-template-columns: repeat(3, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid-6, .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .card-label {
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .card-value {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .card-value.xl { font-size: 32px; }
+
+  /* Glow borders */
+  .glow-blue { border-left: 3px solid var(--neon-blue); }
+  .glow-blue .card-label { color: var(--neon-blue); }
+  .glow-green { border-left: 3px solid var(--neon-green); }
+  .glow-green .card-label { color: var(--neon-green); }
+  .glow-red { border-left: 3px solid var(--neon-red); }
+  .glow-red .card-label { color: var(--neon-red); }
+  .glow-yellow { border-left: 3px solid var(--neon-yellow); }
+  .glow-yellow .card-label { color: var(--neon-yellow); }
+  .glow-orange { border-left: 3px solid var(--neon-orange); }
+  .glow-orange .card-label { color: var(--neon-orange); }
+  .glow-purple { border-left: 3px solid var(--neon-purple); }
+  .glow-purple .card-label { color: var(--neon-purple); }
+  .glow-cyan { border-left: 3px solid var(--neon-cyan); }
+  .glow-cyan .card-label { color: var(--neon-cyan); }
+  .glow-pink { border-left: 3px solid var(--neon-pink); }
+  .glow-pink .card-label { color: var(--neon-pink); }
+  .glow-teal { border-left: 3px solid var(--neon-teal); }
+  .glow-teal .card-label { color: var(--neon-teal); }
+
+  /* Big cards */
+  .big-card {
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .big-card.blue { background: #1E3A5F; border: 2px solid var(--neon-blue); }
+  .big-card.amber { background: #78350F; border: 2px solid var(--neon-yellow); }
+  .big-card.purple { background: var(--card); border: 2px solid var(--neon-purple); }
+  .big-card .big-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .big-card.blue .big-label { color: #60A5FA; }
+  .big-card.amber .big-label { color: var(--neon-yellow); }
+  .big-card.purple .big-label { color: var(--neon-purple); }
+
+  /* Status card */
+  .status-card {
+    background: var(--card);
+    border: 2px solid var(--neon-blue);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--neon-blue);
+  }
+  .status-card.red {
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+  }
+
+  /* Health bars */
+  .health-bar {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .health-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .health-value {
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .bar-track {
+    width: 100%;
+    height: 6px;
+    background: var(--card-l);
+    border-radius: 3px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .bar-fill.green { background: var(--neon-green); }
+  .bar-fill.red { background: var(--neon-red); }
+  .bar-fill.yellow { background: var(--neon-yellow); }
+
+  /* Alert */
+  .alert {
+    background: #450A0A;
+    border: 1px solid var(--neon-red);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-red);
+    margin: 16px 0;
+  }
+
+  /* Table */
+  .table-wrap {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  .table-wrap h3 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th {
+    color: var(--muted);
+    font-weight: 700;
+    text-align: left;
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  th:last-child, td:last-child { text-align: center; }
+  td {
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  td.muted { color: var(--muted); }
+  td.bold { font-weight: 700; }
+  td.red { color: var(--neon-red); }
+  td.green { color: var(--neon-green); }
+
+  /* Config grid */
+  .config-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 900px) { .config-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .config-grid { grid-template-columns: 1fr; } }
+
+  .config-block {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .config-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--neon-blue);
+    margin-bottom: 8px;
+  }
+  .config-row {
+    font-size: 9px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .config-row span { color: var(--text); font-weight: 700; }
+  .config-row.total-red { color: var(--neon-red); font-weight: 700; margin-top: 6px; }
+  .config-row.total-green { color: var(--neon-green); font-weight: 700; margin-top: 6px; }
+
+  /* Inputs */
+  .input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .input-group label {
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 140px;
+  }
+  .input-group input {
+    background: var(--card-l);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-size: 11px;
+    width: 100px;
+    font-family: inherit;
+  }
+  .input-group input:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+  }
+
+  /* Lancamentos */
+  .lancamentos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+  .lancamentos-table th {
+    background: var(--card-l);
+    position: sticky;
+    top: 0;
+  }
+  .lancamentos-table input {
+    background: var(--card-l);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 6px;
+    color: var(--text);
+    font-size: 10px;
+    width: 100%;
+    font-family: inherit;
+  }
+  .lancamentos-table input:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+  }
+  .lancamentos-table .auto {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .badge.ok { background: #064E3B; color: var(--neon-green); }
+  .badge.risk { background: #450A0A; color: var(--neon-red); }
+  .badge.profit { background: #064E3B; color: var(--neon-green); }
+  .badge.loss { background: #450A0A; color: var(--neon-red); }
+
+  /* Scroll */
+  .scroll-wrap {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 10px;
+  }
+  .scroll-wrap::-webkit-scrollbar { width: 6px; }
+  .scroll-wrap::-webkit-scrollbar-track { background: var(--card); }
+  .scroll-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--neon-blue);
+    color: var(--text);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Editable highlight */
+  .editable { border-left: 2px solid var(--neon-blue) !important; }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🚗 Painel de Controle Automotivo</h1>
+    <p>Dashboard dinâmico | Cálculos automáticos | Edite os valores abaixo</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+    <button class="tab" onclick="showTab('config')">⚙️ Configuração</button>
+    <button class="tab" onclick="showTab('lancamentos')">📝 Lançamentos</button>
+  </div>
+
+  <!-- TAB: DASHBOARD -->
+  <div id="dashboard" class="tab-content active">
+
+    <div class="section-title">📊 Indicadores Principais</div>
+    <div class="grid grid-6">
+      <div class="card glow-blue">
+        <div class="card-label">KM Total Rodado</div>
+        <div class="card-value" id="kpi-km-total">0</div>
+      </div>
+      <div class="card glow-green">
+        <div class="card-label">Faturamento Bruto</div>
+        <div class="card-value" id="kpi-faturamento">R$ 0,00</div>
+      </div>
+      <div class="card glow-yellow">
+        <div class="card-label">Ganho Real / KM</div>
+        <div class="card-value" id="kpi-ganho-km">R$ 0,00</div>
+      </div>
+      <div class="card glow-orange">
+        <div class="card-label">Reserva Financeira</div>
+        <div class="card-value" id="kpi-reserva">R$ 500,00</div>
+      </div>
+      <div class="card glow-purple">
+        <div class="card-label">Custo Fixo Mensal</div>
+        <div class="card-value" id="kpi-custo-fixo">R$ 3.760,00</div>
+      </div>
+      <div class="card glow-cyan">
+        <div class="card-label">Dias Trabalhados</div>
+        <div class="card-value" id="kpi-dias">0</div>
+      </div>
+    </div>
+
+    <div class="section-title red">💸 Análise de Custos e Lucro</div>
+    <div class="grid grid-6">
+      <div class="card glow-red">
+        <div class="card-label">CET / KM</div>
+        <div class="card-value" id="kpi-cet">R$ 0,00</div>
+      </div>
+      <div class="card glow-green">
+        <div class="card-label">Lucro Líquido / KM</div>
+        <div class="card-value" id="kpi-lucro-km">R$ 0,00</div>
+      </div>
+      <div class="card glow-teal">
+        <div class="card-label">Custo Fixo / Hora</div>
+        <div class="card-value" id="kpi-custo-hora">R$ 18,03</div>
+      </div>
+      <div class="card glow-pink">
+        <div class="card-label">Custo Op. / Hora</div>
+        <div class="card-value" id="kpi-custo-op">R$ 27,75</div>
+      </div>
+      <div class="card glow-red">
+        <div class="card-label">Custo Total Gasolina</div>
+        <div class="card-value" id="kpi-gas-total">R$ 0,00</div>
+      </div>
+      <div class="status-card" id="kpi-status">
+        🔵 OPERAÇÃO AZUL
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top: 16px;">
+      <div class="big-card blue">
+        <div class="big-label">Resultado Líquido Final</div>
+        <div class="card-value xl" id="big-resultado">R$ 0,00</div>
+      </div>
+      <div class="big-card amber">
+        <div class="big-label">Reserva Emergência Acumulada</div>
+        <div class="card-value xl" id="big-reserva" style="color: var(--neon-yellow);">R$ 500,00</div>
+      </div>
+      <div class="big-card purple">
+        <div class="big-label">Meta vs Real</div>
+        <div class="card-value xl" id="big-meta">0,0%</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 16px;">
+      <div class="health-bar">
+        <div class="health-label">Saúde Financeira</div>
+        <div class="health-value" id="health-value">0,0%</div>
+        <div class="bar-track">
+          <div class="bar-fill red" id="health-bar" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="health-bar">
+        <div class="health-label">Margem de Segurança</div>
+        <div class="health-value" id="margin-value">R$ 0,00</div>
+        <div class="bar-track">
+          <div class="bar-fill red" id="margin-bar" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert" id="alert-box">
+      ⚠️ ALERTA: Se Ganho Diário < R$ 1,75/km → Operação em RISCO | Meta: R$ 1,80/km | CET: R$ 1,74/km | Margem: R$ 0,06/km
+    </div>
+
+    <div class="table-wrap">
+      <h3>📈 Comparativo Esperado vs Real</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Indicador</th>
+            <th style="text-align:right">Esperado</th>
+            <th style="text-align:right">Real</th>
+            <th style="text-align:right">Diferença</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="comparativo-body">
+          <tr>
+            <td>Faturamento Bruto</td>
+            <td style="text-align:right" class="muted">R$ 5.980,32</td>
+            <td style="text-align:right" class="bold" id="comp-fat-real">R$ 0,00</td>
+            <td style="text-align:right" class="red" id="comp-fat-diff">-R$ 5.980,32</td>
+            <td><span class="badge risk" id="comp-fat-status">🚨 Abaixo</span></td>
+          </tr>
+          <tr>
+            <td>Custo Total Operacional</td>
+            <td style="text-align:right" class="muted">R$ 5.788,41</td>
+            <td style="text-align:right" class="bold" id="comp-custo-real">R$ 0,00</td>
+            <td style="text-align:right" class="green" id="comp-custo-diff">-R$ 5.788,41</td>
+            <td><span class="badge ok" id="comp-custo-status">✅ Dentro</span></td>
+          </tr>
+          <tr>
+            <td>Lucro Líquido</td>
+            <td style="text-align:right" class="muted">R$ 191,91</td>
+            <td style="text-align:right" class="bold" id="comp-lucro-real">R$ 0,00</td>
+            <td style="text-align:right" class="red" id="comp-lucro-diff">-R$ 191,91</td>
+            <td><span class="badge risk" id="comp-lucro-status">🚨 Abaixo</span></td>
+          </tr>
+          <tr>
+            <td>Ganho / KM</td>
+            <td style="text-align:right" class="muted">R$ 1,80</td>
+            <td style="text-align:right" class="bold" id="comp-ganho-real">R$ 0,00</td>
+            <td style="text-align:right" class="red" id="comp-ganho-diff">-R$ 1,80</td>
+            <td><span class="badge risk" id="comp-ganho-status">🚨 Abaixo</span></td>
+          </tr>
+          <tr>
+            <td>CET / KM</td>
+            <td style="text-align:right" class="muted">R$ 1,74</td>
+            <td style="text-align:right" class="bold" id="comp-cet-real">R$ 0,00</td>
+            <td style="text-align:right" class="green" id="comp-cet-diff">-R$ 1,74</td>
+            <td><span class="badge ok" id="comp-cet-status">✅ Dentro</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 16px;">
+      <h3>📅 Análise Mensal</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th style="text-align:right">KM Rodado</th>
+            <th style="text-align:right">Faturamento</th>
+            <th style="text-align:right">Custo Gas</th>
+            <th style="text-align:right">Custo Fixo</th>
+            <th style="text-align:right">Lucro</th>
+            <th style="text-align:right">Lucro/KM</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="mensal-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: CONFIG -->
+  <div id="config" class="tab-content">
+    <div class="section-title">💰 Custos Fixos Mensais (Editáveis)</div>
+    <div class="config-grid" id="config-custos"></div>
+
+    <div class="section-title">📏 Parâmetros por Quilômetro (Editáveis)</div>
+    <div class="config-grid" id="config-km"></div>
+
+    <div class="section-title">⏱️ Parâmetros por Hora Trabalhada (Editáveis)</div>
+    <div class="config-grid" id="config-hora"></div>
+
+    <div class="section-title">📊 Fechamento do Mês (Editáveis)</div>
+    <div class="config-grid" id="config-fechamento"></div>
+  </div>
+
+  <!-- TAB: LANÇAMENTOS -->
+  <div id="lancamentos" class="tab-content">
+    <div class="section-title">📝 Registro Diário — Preencha as colunas em azul</div>
+    <div class="alert">⚠️ ALERTA: Se Ganho Diário < R$ 1,75/km → Operação em RISCO</div>
+    <div class="scroll-wrap">
+      <table class="lancamentos-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>KM Inicial</th>
+            <th>KM Final</th>
+            <th>Faturamento</th>
+            <th>Preço Gas/L</th>
+            <th>KM Rodado</th>
+            <th>Litros</th>
+            <th>Custo Gas</th>
+            <th>Ganho/KM</th>
+            <th>Status</th>
+            <th>Alerta</th>
+            <th>Custo Fixo Dia</th>
+            <th>Lucro Dia</th>
+          </tr>
+        </thead>
+        <tbody id="lancamentos-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DADOS INICIAIS (todos os valores que você passou)
+// ============================================================
+const config = {
+  // Custos Fixos
+  parcelaCarro: 760.00,
+  conta1: 980.00,
+  conta2: 550.00,
+  conta3: 700.00,
+  oleo: 270.00,
+  reserva: 500.00,
+
+  // Por KM
+  mediaMensal: 3322,
+  eficiencia: 9.5,
+  metaGanhoKm: 1.80,
+  custoGasKm: 0.61,
+  custoFixoKm: 1.13,
+  cetKm: 1.74,
+  lucroKm: 0.06,
+
+  // Por Hora
+  jornadaMensal: 208.5,
+  custoFixoHora: 18.03,
+  custoGasHora: 9.72,
+  custoTotalHora: 27.75,
+
+  // Fechamento
+  faturamentoEsperado: 5980.32,
+  custoTotalOp: 5788.41,
+  lucroLiquido: 191.91,
+};
+
+// Lançamentos (365 dias)
+let lancamentos = [];
+for (let i = 0; i < 365; i++) {
+  const date = new Date(2026, 0, 1 + i);
+  lancamentos.push({
+    data: date.toLocaleDateString('pt-BR'),
+    kmInicial: '',
+    kmFinal: '',
+    faturamento: '',
+    precoGas: '',
+  });
+}
+
+// ============================================================
+// FUNÇÕES DE CÁLCULO
+// ============================================================
+function formatMoney(val) {
+  if (val === '' || val === null || isNaN(val)) return 'R$ 0,00';
+  return 'R$ ' + val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatNumber(val) {
+  if (val === '' || val === null || isNaN(val)) return '0';
+  return val.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function formatNumber1(val) {
+  if (val === '' || val === null || isNaN(val)) return '0,0';
+  return val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+function getTotalCustoFixo() {
+  return config.parcelaCarro + config.conta1 + config.conta2 + config.conta3 + config.oleo + config.reserva;
+}
+
+function calcularLancamento(l) {
+  const kmInicial = parseFloat(l.kmInicial) || 0;
+  const kmFinal = parseFloat(l.kmFinal) || 0;
+  const faturamento = parseFloat(l.faturamento) || 0;
+  const precoGas = parseFloat(l.precoGas) || 0;
+
+  const kmRodado = (kmFinal > kmInicial) ? (kmFinal - kmInicial) : 0;
+  const litros = kmRodado > 0 ? (kmRodado / config.eficiencia) : 0;
+  const custoGas = litros > 0 ? (litros * precoGas) : 0;
+  const ganhoKm = kmRodado > 0 ? (faturamento / kmRodado) : 0;
+  const custoFixoDia = getTotalCustoFixo() / 30;
+  const lucroDia = faturamento - custoGas - custoFixoDia;
+
+  return { kmRodado, litros, custoGas, ganhoKm, custoFixoDia, lucroDia };
+}
+
+function calcularTotais() {
+  let totalKm = 0, totalFaturamento = 0, totalCustoGas = 0, dias = 0;
+
+  lancamentos.forEach(l => {
+    const c = calcularLancamento(l);
+    if (c.kmRodado > 0) {
+      totalKm += c.kmRodado;
+      totalFaturamento += parseFloat(l.faturamento) || 0;
+      totalCustoGas += c.custoGas;
+      dias++;
+    }
+  });
+
+  const custoFixoTotal = dias * (getTotalCustoFixo() / 30);
+  const custoTotal = totalCustoGas + custoFixoTotal;
+  const lucroLiquido = totalFaturamento - custoTotal;
+  const ganhoKm = totalKm > 0 ? (totalFaturamento / totalKm) : 0;
+  const cetKm = totalKm > 0 ? (custoTotal / totalKm) : 0;
+  const lucroKm = totalKm > 0 ? ((totalFaturamento - custoTotal) / totalKm) : 0;
+  const saude = totalFaturamento > 0 ? (lucroLiquido / totalFaturamento) : 0;
+  const margem = ganhoKm - config.cetKm;
+
+  return {
+    totalKm, totalFaturamento, totalCustoGas, dias,
+    custoFixoTotal, custoTotal, lucroLiquido,
+    ganhoKm, cetKm, lucroKm, saude, margem
+  };
+}
+
+// ============================================================
+// RENDERIZAR CONFIG
+// ============================================================
+function renderConfig() {
+  const custos = [
+    { key: 'parcelaCarro', label: 'Parcela do Carro', fmt: 'money' },
+    { key: 'conta1', label: 'Conta 1 (Dívida Operacional)', fmt: 'money' },
+    { key: 'conta2', label: 'Conta 2 (Dívida Estrutural)', fmt: 'money' },
+    { key: 'conta3', label: 'Conta 3 (Dívida Estrutural)', fmt: 'money' },
+    { key: 'oleo', label: 'Troca de Óleo Proporcional', fmt: 'money' },
+    { key: 'reserva', label: 'Reserva Financeira', fmt: 'money' },
+  ];
+
+  document.getElementById('config-custos').innerHTML = `
+    <div class="config-block" style="grid-column: 1 / -1;">
+      <h4>💰 Custos Fixos Mensais</h4>
+      ${custos.map(c => `
+        <div class="input-group">
+          <label>${c.label}</label>
+          <input type="number" step="0.01" value="${config[c.key]}" 
+            onchange="updateConfig('${c.key}', this.value); updateAll();"
+            class="editable">
+        </div>
+      `).join('')}
+      <div class="config-row total-red">TOTAL CUSTO FIXO MENSAL: ${formatMoney(getTotalCustoFixo())}</div>
+    </div>
+  `;
+
+  const kmParams = [
+    { key: 'mediaMensal', label: 'Média Histórica Mensal (km)', fmt: 'number' },
+    { key: 'eficiencia', label: 'Eficiência (km/l)', fmt: 'decimal' },
+    { key: 'metaGanhoKm', label: 'Meta Ganho Real por KM (R$)', fmt: 'money' },
+    { key: 'custoGasKm', label: 'Custo Gasolina por KM (R$)', fmt: 'money' },
+    { key: 'custoFixoKm', label: 'Custo Fixo Rateado por KM (R$)', fmt: 'money' },
+    { key: 'cetKm', label: 'CET por KM (R$)', fmt: 'money' },
+    { key: 'lucroKm', label: 'Lucro Líquido por KM (R$)', fmt: 'money' },
+  ];
+
+  document.getElementById('config-km').innerHTML = `
+    <div class="config-block" style="grid-column: 1 / -1;">
+      <h4>📏 Parâmetros por Quilômetro</h4>
+      ${kmParams.map(c => `
+        <div class="input-group">
+          <label>${c.label}</label>
+          <input type="number" step="0.01" value="${config[c.key]}" 
+            onchange="updateConfig('${c.key}', this.value); updateAll();">
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const horaParams = [
+    { key: 'jornadaMensal', label: 'Jornada Mensal (h)', fmt: 'decimal' },
+    { key: 'custoFixoHora', label: 'Custo Fixo por Hora (R$)', fmt: 'money' },
+    { key: 'custoGasHora', label: 'Custo Gasolina por Hora (R$)', fmt: 'money' },
+    { key: 'custoTotalHora', label: 'Custo Total Operacional por Hora (R$)', fmt: 'money' },
+  ];
+
+  document.getElementById('config-hora').innerHTML = `
+    <div class="config-block" style="grid-column: 1 / -1;">
+      <h4>⏱️ Parâmetros por Hora Trabalhada</h4>
+      ${horaParams.map(c => `
+        <div class="input-group">
+          <label>${c.label}</label>
+          <input type="number" step="0.01" value="${config[c.key]}" 
+            onchange="updateConfig('${c.key}', this.value); updateAll();">
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const fechamento = [
+    { key: 'faturamentoEsperado', label: 'Faturamento Bruto Esperado (R$)', fmt: 'money' },
+    { key: 'custoTotalOp', label: 'Custo Total Operacional (R$)', fmt: 'money' },
+    { key: 'lucroLiquido', label: 'Lucro Líquido Limpo (R$)', fmt: 'money' },
+  ];
+
+  document.getElementById('config-fechamento').innerHTML = `
+    <div class="config-block" style="grid-column: 1 / -1;">
+      <h4>📊 Fechamento do Mês</h4>
+      ${fechamento.map(c => `
+        <div class="input-group">
+          <label>${c.label}</label>
+          <input type="number" step="0.01" value="${config[c.key]}" 
+            onchange="updateConfig('${c.key}', this.value); updateAll();">
+        </div>
+      `).join('')}
+      <div class="config-row total-green">SITUAÇÃO DO MÊS: AZUL 🔵 (Com Lucro)</div>
+      <div class="config-row total-red" style="margin-top:8px;">⚠️ ALERTA: CET subiu para R$ 1,74/km. Margem muito justa vs meta de R$ 1,80/km.</div>
+      <div class="config-row total-red">🚨 Se Ganho Diário < R$ 1,75/km → Operação em RISCO</div>
+    </div>
+  `;
+}
+
+function updateConfig(key, value) {
+  config[key] = parseFloat(value) || 0;
+}
+
+// ============================================================
+// RENDERIZAR LANÇAMENTOS
+// ============================================================
+function renderLancamentos() {
+  const tbody = document.getElementById('lancamentos-body');
+  tbody.innerHTML = lancamentos.map((l, i) => {
+    const c = calcularLancamento(l);
+    const alerta = c.ganhoKm > 0 && c.ganhoKm < 1.75 ? 
+      '<span class="badge risk">🚨 RISCO</span>' : 
+      (c.ganhoKm > 0 ? '<span class="badge ok">✅ OK</span>' : '');
+    const status = c.lucroDia >= 0 ? 
+      '<span class="badge profit">✅ LUCRO</span>' : 
+      (c.kmRodado > 0 ? '<span class="badge loss">🔴 PREJUÍZO</span>' : '');
+
+    return `
+      <tr>
+        <td>${l.data}</td>
+        <td><input type="number" value="${l.kmInicial}" onchange="updateLanc(${i}, 'kmInicial', this.value)"></td>
+        <td><input type="number" value="${l.kmFinal}" onchange="updateLanc(${i}, 'kmFinal', this.value)"></td>
+        <td><input type="number" step="0.01" value="${l.faturamento}" onchange="updateLanc(${i}, 'faturamento', this.value)"></td>
+        <td><input type="number" step="0.01" value="${l.precoGas}" onchange="updateLanc(${i}, 'precoGas', this.value)"></td>
+        <td class="auto">${c.kmRodado > 0 ? formatNumber(c.kmRodado) : ''}</td>
+        <td class="auto">${c.litros > 0 ? formatNumber1(c.litros) : ''}</td>
+        <td class="auto">${c.custoGas > 0 ? formatMoney(c.custoGas) : ''}</td>
+        <td class="auto" style="${c.ganhoKm > 0 && c.ganhoKm < 1.75 ? 'color: var(--neon-red); font-weight:700;' : (c.ganhoKm > 0 ? 'color: var(--neon-green);' : '')}">${c.ganhoKm > 0 ? formatMoney(c.ganhoKm) : ''}</td>
+        <td>${status}</td>
+        <td>${alerta}</td>
+        <td class="auto">${c.custoFixoDia > 0 ? formatMoney(c.custoFixoDia) : ''}</td>
+        <td class="auto" style="${c.lucroDia < 0 ? 'color: var(--neon-red); font-weight:700;' : (c.lucroDia > 0 ? 'color: var(--neon-green);' : '')}">${c.kmRodado > 0 ? formatMoney(c.lucroDia) : ''}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateLanc(index, field, value) {
+  lancamentos[index][field] = value;
+  updateAll();
+}
+
+// ============================================================
+// ATUALIZAR DASHBOARD
+// ============================================================
+function updateDashboard() {
+  const t = calcularTotais();
+
+  document.getElementById('kpi-km-total').textContent = formatNumber(t.totalKm);
+  document.getElementById('kpi-faturamento').textContent = formatMoney(t.totalFaturamento);
+  document.getElementById('kpi-ganho-km').textContent = formatMoney(t.ganhoKm);
+  document.getElementById('kpi-reserva').textContent = formatMoney(config.reserva);
+  document.getElementById('kpi-custo-fixo').textContent = formatMoney(getTotalCustoFixo());
+  document.getElementById('kpi-dias').textContent = t.dias;
+
+  document.getElementById('kpi-cet').textContent = formatMoney(t.cetKm);
+  document.getElementById('kpi-lucro-km').textContent = formatMoney(t.lucroKm);
+  document.getElementById('kpi-custo-hora').textContent = formatMoney(config.custoFixoHora);
+  document.getElementById('kpi-custo-op').textContent = formatMoney(config.custoTotalHora);
+  document.getElementById('kpi-gas-total').textContent = formatMoney(t.totalCustoGas);
+
+  const statusEl = document.getElementById('kpi-status');
+  if (t.lucroLiquido >= 0) {
+    statusEl.textContent = '🔵 OPERAÇÃO AZUL';
+    statusEl.className = 'status-card';
+  } else {
+    statusEl.textContent = '🔴 OPERAÇÃO VERMELHA';
+    statusEl.className = 'status-card red';
+  }
+
+  document.getElementById('big-resultado').textContent = formatMoney(t.lucroLiquido);
+
+  const reservaAcumulada = t.lucroLiquido > 0 ? (t.lucroLiquido * 0.2 + config.reserva) : config.reserva;
+  document.getElementById('big-reserva').textContent = formatMoney(reservaAcumulada);
+
+  const metaVsReal = config.metaGanhoKm > 0 ? ((t.ganhoKm / config.metaGanhoKm) * 100) : 0;
+  document.getElementById('big-meta').textContent = metaVsReal.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
+
+  // Saúde
+  const saudePct = t.saude * 100;
+  document.getElementById('health-value').textContent = saudePct.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
+  const healthBar = document.getElementById('health-bar');
+  healthBar.style.width = Math.min(Math.max(saudePct, 0), 100) + '%';
+  healthBar.className = 'bar-fill ' + (saudePct > 30 ? 'green' : (saudePct > 10 ? 'yellow' : 'red'));
+
+  // Margem
+  document.getElementById('margin-value').textContent = formatMoney(t.margem);
+  const marginPct = Math.min(Math.max((t.margem / 0.5) * 100, 0), 100);
+  const marginBar = document.getElementById('margin-bar');
+  marginBar.style.width = marginPct + '%';
+  marginBar.className = 'bar-fill ' + (t.margem > 0.06 ? 'green' : 'red');
+
+  // Alerta
+  const alertBox = document.getElementById('alert-box');
+  if (t.ganhoKm > 0 && t.ganhoKm < 1.75) {
+    alertBox.innerHTML = '🚨 ALERTA CRÍTICO: Ganho atual ' + formatMoney(t.ganhoKm) + '/km está ABAIXO de R$ 1,75/km! Operação em RISCO!';
+    alertBox.style.background = '#7F1D1D';
+  } else if (t.ganhoKm >= 1.75) {
+    alertBox.innerHTML = '✅ Ganho atual ' + formatMoney(t.ganhoKm) + '/km está DENTRO da meta segura (≥ R$ 1,75/km)';
+    alertBox.style.background = '#064E3B';
+    alertBox.style.color = '#10B981';
+    alertBox.style.borderColor = '#10B981';
+  } else {
+    alertBox.innerHTML = '⚠️ ALERTA: Se Ganho Diário < R$ 1,75/km → Operação em RISCO | Meta: R$ 1,80/km | CET: R$ ' + config.cetKm.toFixed(2).replace('.', ',') + '/km | Margem: R$ ' + config.lucroKm.toFixed(2).replace('.', ',') + '/km';
+  }
+
+  // Comparativo
+  document.getElementById('comp-fat-real').textContent = formatMoney(t.totalFaturamento);
+  document.getElementById('comp-fat-diff').textContent = (t.totalFaturamento >= config.faturamentoEsperado ? '+' : '') + formatMoney(t.totalFaturamento - config.faturamentoEsperado).replace('R$ ', '');
+  document.getElementById('comp-fat-diff').className = t.totalFaturamento >= config.faturamentoEsperado ? 'green' : 'red';
+  document.getElementById('comp-fat-status').className = 'badge ' + (t.totalFaturamento >= config.faturamentoEsperado ? 'ok' : 'risk');
+  document.getElementById('comp-fat-status').textContent = t.totalFaturamento >= config.faturamentoEsperado ? '✅ Acima' : '🚨 Abaixo';
+
+  document.getElementById('comp-custo-real').textContent = formatMoney(t.custoTotal);
+  document.getElementById('comp-custo-diff').textContent = (t.custoTotal <= config.custoTotalOp ? '+' : '') + formatMoney(config.custoTotalOp - t.custoTotal).replace('R$ ', '');
+  document.getElementById('comp-custo-diff').className = t.custoTotal <= config.custoTotalOp ? 'green' : 'red';
+  document.getElementById('comp-custo-status').className = 'badge ' + (t.custoTotal <= config.custoTotalOp ? 'ok' : 'risk');
+  document.getElementById('comp-custo-status').textContent = t.custoTotal <= config.custoTotalOp ? '✅ Dentro' : '🚨 Acima';
+
+  document.getElementById('comp-lucro-real').textContent = formatMoney(t.lucroLiquido);
+  document.getElementById('comp-lucro-diff').textContent = (t.lucroLiquido >= config.lucroLiquido ? '+' : '') + formatMoney(t.lucroLiquido - config.lucroLiquido).replace('R$ ', '');
+  document.getElementById('comp-lucro-diff').className = t.lucroLiquido >= config.lucroLiquido ? 'green' : 'red';
+  document.getElementById('comp-lucro-status').className = 'badge ' + (t.lucroLiquido >= config.lucroLiquido ? 'ok' : 'risk');
+  document.getElementById('comp-lucro-status').textContent = t.lucroLiquido >= config.lucroLiquido ? '✅ Acima' : '🚨 Abaixo';
+
+  document.getElementById('comp-ganho-real').textContent = formatMoney(t.ganhoKm);
+  document.getElementById('comp-ganho-diff').textContent = (t.ganhoKm >= config.metaGanhoKm ? '+' : '') + formatMoney(t.ganhoKm - config.metaGanhoKm).replace('R$ ', '');
+  document.getElementById('comp-ganho-diff').className = t.ganhoKm >= config.metaGanhoKm ? 'green' : 'red';
+  document.getElementById('comp-ganho-status').className = 'badge ' + (t.ganhoKm >= config.metaGanhoKm ? 'ok' : 'risk');
+  document.getElementById('comp-ganho-status').textContent = t.ganhoKm >= config.metaGanhoKm ? '✅ Acima' : '🚨 Abaixo';
+
+  document.getElementById('comp-cet-real').textContent = formatMoney(t.cetKm);
+  document.getElementById('comp-cet-diff').textContent = (t.cetKm <= config.cetKm ? '+' : '') + formatMoney(config.cetKm - t.cetKm).replace('R$ ', '');
+  document.getElementById('comp-cet-diff').className = t.cetKm <= config.cetKm ? 'green' : 'red';
+  document.getElementById('comp-cet-status').className = 'badge ' + (t.cetKm <= config.cetKm ? 'ok' : 'risk');
+  document.getElementById('comp-cet-status').textContent = t.cetKm <= config.cetKm ? '✅ Dentro' : '🚨 Acima';
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// ATUALIZAR TUDO
+// ============================================================
+function updateAll() {
+  renderConfig();
+  renderLancamentos();
+  updateDashboard();
+}
+
+// ============================================================
+// INICIALIZAR
+// ============================================================
+renderConfig();
+renderLancamentos();
+updateDashboard();
+</script>
+</body>
+</html>
