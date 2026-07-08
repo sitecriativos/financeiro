@@ -140,7 +140,14 @@
 					userLang.includes('TW') ||
 					userLang.includes('HK');
 
-			
+				// 共同的 ASCII Logo
+				const logoLines = [
+					'%c███████╗     █████╗ ██╗',
+					'%c╚══███╔╝    ██╔══██╗██║',
+					'%c  ███╔╝     ███████║██║',
+					'%c ███╔╝      ██╔══██║██║',
+					'%c███████╗ ██╗██║  ██║██║',
+					'%c╚══════╝ ╚═╝╚═╝  ╚═╝╚═╝'
 				];
 				const logoColors = [
 					'color: #ff6b6b; font-family: monospace; font-size: 12px;',
@@ -236,9 +243,9 @@
   console.log('[WeChat-Frontend-' + frontendCallId + '] 签名配置:', {
     debug: false,
     appId: 'wxa5796e47c57570b1',
-    timestamp: 1783521415,
-    nonceStr: 'A3gPtRyYzqbJlYkL',
-    signature: 'ca1c09b8fe3b3f2f4690a50d56eb4f11e95a124a',
+    timestamp: 1783521944,
+    nonceStr: 'Fcr8iaecMU9URRhm',
+    signature: '9984840b856379fef6178d404117252654db2f62',
     jsApiList: ["updateAppMessageShareData","updateTimelineShareData","onMenuShareAppMessage","onMenuShareTimeline"]
   });
 
@@ -246,9 +253,9 @@
   wx.config({
     debug: false, // 根据环境变量设置debug模式
     appId: 'wxa5796e47c57570b1', // 公众号的唯一标识
-    timestamp: 1783521415, // 生成签名的时间戳
-    nonceStr: 'A3gPtRyYzqbJlYkL', // 生成签名的随机串
-    signature: 'ca1c09b8fe3b3f2f4690a50d56eb4f11e95a124a', // 签名
+    timestamp: 1783521944, // 生成签名的时间戳
+    nonceStr: 'Fcr8iaecMU9URRhm', // 生成签名的随机串
+    signature: '9984840b856379fef6178d404117252654db2f62', // 签名
     jsApiList: ["updateAppMessageShareData","updateTimelineShareData","onMenuShareAppMessage","onMenuShareTimeline"] // 需要使用的JS接口列表
   });
 
