@@ -1,1248 +1,447 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DriverCtrl — Controle Financeiro de App</title>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Font: Space Grotesk -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Configuração do Tailwind -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        base: {
-                            950: '#07090d',
-                            900: '#0b0d13',
-                            800: '#10131b',
-                            700: '#151923',
-                            600: '#1b2030',
-                            500: '#242a3c',
-                            400: '#333a52',
-                            300: '#6c7396',
-                            200: '#9aa0be',
-                            100: '#e0e3ef',
-                        },
-                        blue: {
-                            DEFAULT: '#4a8eff',
-                            dim: '#2c5ec7',
-                            glow: 'rgba(74,142,255,0.12)',
-                        },
-                        green: {
-                            DEFAULT: '#00d68f',
-                            dim: '#009e6a',
-                            glow: 'rgba(0,214,143,0.12)',
-                        },
-                        red: {
-                            DEFAULT: '#ff4757',
-                            dim: '#c72235',
-                            glow: 'rgba(255,71,87,0.12)',
-                        },
-                        yellow: {
-                            DEFAULT: '#ffb830',
-                        }
-                    },
-                    fontFamily: {
-                        space: ['"Space Grotesk"', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* ===== RESET E BASE ===== */
-        *, *::before, *::after { box-sizing: border-box; }
-        html { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background: #07090d;
-            color: #e0e3ef;
-            min-height: 100dvh;
-            overflow-x: hidden;
-        }
-
-        /* ===== FUNDO ATMOSFÉRICO ===== */
-        body::before {
-            content: '';
-            position: fixed;
-            top: -40%; left: -20%;
-            width: 80vw; height: 80vw;
-            background: radial-gradient(circle, rgba(74,142,255,0.04) 0%, transparent 65%);
-            pointer-events: none;
-            z-index: 0;
-        }
-        body::after {
-            content: '';
-            position: fixed;
-            bottom: -30%; right: -15%;
-            width: 60vw; height: 60vw;
-            background: radial-gradient(circle, rgba(0,214,143,0.03) 0%, transparent 60%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* ===== SCROLLBAR CUSTOMIZADA ===== */
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #242a3c; border-radius: 4px; }
-
-        /* ===== INPUT NUMÉRICO ===== */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none; margin: 0;
-        }
-        input[type="number"] { -moz-appearance: textfield; }
-
-        /* ===== ANIMAÇÕES ===== */
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(24px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-16px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(74,142,255,0.3); }
-            50% { box-shadow: 0 0 0 8px rgba(74,142,255,0); }
-        }
-        @keyframes shimmer {
-            0% { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-        @keyframes countPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.04); }
-            100% { transform: scale(1); }
-        }
-
-        .anim-slide-up { animation: slideUp 0.5s ease-out both; }
-        .anim-slide-down { animation: slideDown 0.4s ease-out both; }
-        .anim-fade-in { animation: fadeIn 0.4s ease-out both; }
-        .anim-count-pulse { animation: countPulse 0.3s ease-out; }
-
-        /* ===== DELAY STAGGER ===== */
-        .delay-1 { animation-delay: 0.06s; }
-        .delay-2 { animation-delay: 0.12s; }
-        .delay-3 { animation-delay: 0.18s; }
-        .delay-4 { animation-delay: 0.24s; }
-        .delay-5 { animation-delay: 0.30s; }
-        .delay-6 { animation-delay: 0.36s; }
-        .delay-7 { animation-delay: 0.42s; }
-
-        /* ===== BOTÃO PRINCIPAL COM SHIMMER ===== */
-        .btn-register {
-            background: linear-gradient(135deg, #4a8eff 0%, #3570d4 100%);
-            background-size: 200% 200%;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        .btn-register::after {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-            animation: shimmer 3s infinite;
-        }
-        .btn-register:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(74,142,255,0.25); }
-        .btn-register:active { transform: translateY(0) scale(0.98); }
-        .btn-register:focus-visible { outline: 2px solid #4a8eff; outline-offset: 2px; }
-
-        /* ===== CARD BASE ===== */
-        .card {
-            background: #10131b;
-            border: 1px solid #1b2030;
-            border-radius: 16px;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        .card:hover { border-color: #242a3c; }
-
-        /* ===== INPUT STYLE ===== */
-        .input-field {
-            background: #0b0d13;
-            border: 1.5px solid #1b2030;
-            border-radius: 12px;
-            color: #e0e3ef;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .input-field:focus {
-            outline: none;
-            border-color: #4a8eff;
-            box-shadow: 0 0 0 3px rgba(74,142,255,0.1);
-        }
-        .input-field::placeholder { color: #4a506a; }
-
-        /* ===== CARD KPI HOVER ===== */
-        .kpi-card { transition: all 0.3s ease; }
-        .kpi-card:hover { transform: translateY(-2px); }
-
-        /* ===== GLOW CARDS ===== */
-        .glow-blue { box-shadow: 0 0 24px rgba(74,142,255,0.1), 0 0 64px rgba(74,142,255,0.04); border-color: rgba(74,142,255,0.25) !important; }
-        .glow-green { box-shadow: 0 0 24px rgba(0,214,143,0.1), 0 0 64px rgba(0,214,143,0.04); border-color: rgba(0,214,143,0.25) !important; }
-        .glow-red { box-shadow: 0 0 24px rgba(255,71,87,0.1), 0 0 64px rgba(255,71,87,0.04); border-color: rgba(255,71,87,0.25) !important; }
-
-        /* ===== TOAST ===== */
-        .toast {
-            animation: slideDown 0.35s ease-out both;
-        }
-        .toast.hiding {
-            animation: fadeOut 0.3s ease-in both;
-        }
-        @keyframes fadeOut {
-            to { opacity: 0; transform: translateY(-10px); }
-        }
-
-        /* ===== MODAL OVERLAY ===== */
-        .modal-overlay {
-            background: rgba(7,9,13,0.8);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-        }
-
-        /* ===== BARRA DO GRÁFICO ===== */
-        .bar-chart-bar {
-            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
-            border-radius: 4px 4px 0 0;
-            min-height: 3px;
-        }
-
-        /* ===== TABELA HISTÓRICO ===== */
-        .history-row {
-            transition: background 0.2s ease;
-        }
-        .history-row:hover {
-            background: rgba(74,142,255,0.03);
-        }
-
-        /* ===== BOTÃO EXCLUIR ===== */
-        .btn-delete {
-            transition: all 0.2s ease;
-        }
-        .btn-delete:hover {
-            background: rgba(255,71,87,0.12);
-            color: #ff4757;
-        }
-
-        /* ===== EMPTY STATE PULSAÇÃO ===== */
-        @keyframes floatIcon {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-        .float-icon { animation: floatIcon 3s ease-in-out infinite; }
-
-        /* ===== RESPONSIVIDADE DO GRÁFICO ===== */
-        @media (max-width: 400px) {
-            .bar-label { font-size: 8px !important; }
-        }
-
-        /* ===== REDUZIR ANIMAÇÕES ===== */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-
-        /* ===== SAFE AREA (iPhone) ===== */
-        .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-    </style>
-</head>
-<body class="font-space">
-
-    <!-- ===== CONTAINER DE TOASTS ===== -->
-    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-md" aria-live="polite"></div>
-
-    <!-- ===== MODAL DE CONFIRMAÇÃO ===== -->
-    <div id="confirmModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
-        <div class="modal-overlay absolute inset-0" id="modalOverlay"></div>
-        <div class="relative bg-base-800 border border-base-500 rounded-2xl p-6 max-w-sm w-full anim-slide-up shadow-2xl">
-            <h3 class="text-lg font-semibold text-base-100 mb-2">Excluir Registro</h3>
-            <p class="text-base-300 text-sm mb-6" id="modalMessage">Tem certeza que deseja excluir este registro? Esta acao nao pode ser desfeita.</p>
-            <div class="flex gap-3">
-                <button id="modalCancel" class="flex-1 py-2.5 rounded-xl bg-base-600 text-base-200 font-medium text-sm hover:bg-base-500 transition-colors focus-visible:outline-2 focus-visible:outline-blue focus-visible:outline-offset-2">
-                    Cancelar
-                </button>
-                <button id="modalConfirm" class="flex-1 py-2.5 rounded-xl bg-red text-white font-medium text-sm hover:bg-red-dim transition-colors focus-visible:outline-2 focus-visible:outline-red focus-visible:outline-offset-2">
-                    Excluir
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== MODAL DE CUSTOS FIXOS ===== -->
-    <div id="costsModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
-        <div class="modal-overlay absolute inset-0" id="costsOverlay"></div>
-        <div class="relative bg-base-800 border border-base-500 rounded-2xl p-6 max-w-sm w-full anim-slide-up shadow-2xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-lg font-semibold text-base-100">Custos Fixos Mensais</h3>
-                <button id="costsClose" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-base-600 text-base-300 transition-colors" aria-label="Fechar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <ul class="space-y-3 text-sm">
-                <li class="flex justify-between"><span class="text-base-300">Parcela do Carro</span><span class="text-base-100 font-medium">R$ 760,00</span></li>
-                <li class="flex justify-between"><span class="text-base-300">Conta Operacional 1</span><span class="text-base-100 font-medium">R$ 980,00</span></li>
-                <li class="flex justify-between"><span class="text-base-300">Conta Estrutural 2</span><span class="text-base-100 font-medium">R$ 550,00</span></li>
-                <li class="flex justify-between"><span class="text-base-300">Conta Estrutural 3</span><span class="text-base-100 font-medium">R$ 700,00</span></li>
-                <li class="flex justify-between"><span class="text-base-300">Troca de Oleo Proporcional</span><span class="text-base-100 font-medium">R$ 270,00</span></li>
-                <li class="flex justify-between"><span class="text-base-300">Reserva Financeira Mensal</span><span class="text-base-100 font-medium">R$ 500,00</span></li>
-            </ul>
-            <div class="mt-5 pt-4 border-t border-base-500 flex justify-between items-center">
-                <span class="text-base-200 font-semibold">Total Mensal</span>
-                <span class="text-blue font-bold text-lg">R$ 3.760,00</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
-    <div class="relative z-10 max-w-lg mx-auto px-4 pt-6 pb-8 safe-bottom">
-
-        <!-- ===== HEADER ===== -->
-        <header class="flex items-center justify-between mb-8 anim-slide-up">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue/10 border border-blue/20 flex items-center justify-center">
-                    <i class="fa-solid fa-gauge-high text-blue text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight text-base-100">DriverCtrl</h1>
-                    <p class="text-xs text-base-300 -mt-0.5">Controle financeiro de app</p>
-                </div>
-            </div>
-            <button id="btnVerCustos" class="w-9 h-9 rounded-xl bg-base-700 border border-base-500 flex items-center justify-center text-base-300 hover:text-blue hover:border-blue/30 transition-all text-sm" aria-label="Ver custos fixos" title="Ver custos fixos">
-                <i class="fa-solid fa-receipt"></i>
-            </button>
-        </header>
-
-        <!-- ===== FORMULÁRIO DE ENTRADA ===== -->
-        <section class="card p-5 mb-6 anim-slide-up delay-1" aria-label="Registro diario">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-semibold text-base-200 uppercase tracking-wider">
-                    <i class="fa-solid fa-pen-to-square mr-1.5 text-blue text-xs"></i>Registrar Dia
-                </h2>
-                <input type="date" id="inputData" class="bg-base-900 border border-base-500 rounded-lg px-2.5 py-1 text-xs text-base-200 focus:outline-none focus:border-blue/50 transition-colors" aria-label="Data do registro">
-            </div>
-
-            <form id="formRegistro" novalidate autocomplete="off">
-                <!-- Linha 1: KM Inicial e Final -->
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label for="inputKmInicial" class="block text-xs text-base-300 mb-1.5 font-medium">KM Inicial</label>
-                        <input type="number" id="inputKmInicial" inputmode="numeric" step="1" placeholder="Ex: 45200" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
-                        <p class="text-red text-[10px] mt-1 hidden" id="erroKmInicial"></p>
-                    </div>
-                    <div>
-                        <label for="inputKmFinal" class="block text-xs text-base-300 mb-1.5 font-medium">KM Final</label>
-                        <input type="number" id="inputKmFinal" inputmode="numeric" step="1" placeholder="Ex: 45450" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
-                        <p class="text-red text-[10px] mt-1 hidden" id="erroKmFinal"></p>
-                    </div>
-                </div>
-
-                <!-- Linha 2: Faturamento e Gasolina -->
-                <div class="grid grid-cols-2 gap-3 mb-5">
-                    <div>
-                        <label for="inputFaturamento" class="block text-xs text-base-300 mb-1.5 font-medium">Faturamento (R$)</label>
-                        <input type="number" id="inputFaturamento" inputmode="decimal" step="0.01" placeholder="Ex: 420.00" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
-                        <p class="text-red text-[10px] mt-1 hidden" id="erroFaturamento"></p>
-                    </div>
-                    <div>
-                        <label for="inputGasolina" class="block text-xs text-base-300 mb-1.5 font-medium">Gasolina (R$/L)</label>
-                        <input type="number" id="inputGasolina" inputmode="decimal" step="0.01" placeholder="Ex: 5.89" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
-                        <p class="text-red text-[10px] mt-1 hidden" id="erroGasolina"></p>
-                    </div>
-                </div>
-
-                <!-- Botão Registrar -->
-                <button type="submit" class="btn-register w-full py-3.5 rounded-xl text-white font-semibold text-sm tracking-wide">
-                    <i class="fa-solid fa-plus mr-2"></i>Registrar Dia
-                </button>
-            </form>
-        </section>
-
-        <!-- ===== DASHBOARD KPIs ===== -->
-        <section id="dashboardSection" class="hidden" aria-label="Painel de indicadores">
-
-            <!-- Resumo Rápido -->
-            <div id="resumoRapido" class="flex items-center justify-center gap-2 mb-5 anim-slide-up delay-2">
-                <span class="text-xs text-base-300" id="resumoTexto"></span>
-            </div>
-
-            <!-- Mini Gráfico de Barras -->
-            <div id="chartContainer" class="card p-4 mb-4 anim-slide-up delay-2">
-                <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-3">
-                    <i class="fa-solid fa-chart-bar mr-1 text-blue/60"></i>Lucro por Dia
-                </p>
-                <div id="barChart" class="flex items-end gap-[3px] sm:gap-1.5 h-20 sm:h-24 px-1">
-                    <!-- Barras inseridas via JS -->
-                </div>
-            </div>
-
-            <!-- Grid de KPIs -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-
-                <!-- KM Rodado -->
-                <div class="card kpi-card p-4 anim-slide-up delay-2">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-road mr-1 text-blue/50"></i>KM Rodado
-                    </p>
-                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiKmRodado">0</p>
-                    <p class="text-[10px] text-base-400 mt-1" id="kpiKmMedia">0 km/dia</p>
-                </div>
-
-                <!-- Ganho por KM -->
-                <div class="card kpi-card p-4 anim-slide-up delay-3" id="cardGanhoKm">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-coins mr-1 text-yellow/60"></i>Ganho/KM
-                    </p>
-                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiGanhoKm">R$ 0,00</p>
-                    <p class="text-[10px] mt-1" id="kpiGanhoKmMeta">Meta: R$ 1,80</p>
-                </div>
-
-                <!-- CET por KM -->
-                <div class="card kpi-card p-4 anim-slide-up delay-3">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-calculator mr-1 text-red/50"></i>CET/KM
-                    </p>
-                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiCetKm">R$ 0,00</p>
-                    <p class="text-[10px] text-base-400 mt-1">Custo efetivo total</p>
-                </div>
-
-                <!-- Lucro por KM -->
-                <div class="card kpi-card p-4 anim-slide-up delay-4" id="cardLucroKm">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-arrow-trend-up mr-1 text-green/50"></i>Lucro/KM
-                    </p>
-                    <p class="text-xl sm:text-2xl font-bold" id="kpiLucroKm">R$ 0,00</p>
-                    <p class="text-[10px] text-base-400 mt-1">Liquido por quilometro</p>
-                </div>
-
-                <!-- Custo por Hora -->
-                <div class="card kpi-card p-4 anim-slide-up delay-4">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-clock mr-1 text-base-400"></i>Custo/Hora
-                    </p>
-                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiCustoHora">R$ 0,00</p>
-                    <p class="text-[10px] text-base-400 mt-1" id="kpiHorasInfo">0h trabalhadas</p>
-                </div>
-
-                <!-- Alerta Operacional -->
-                <div class="card kpi-card p-4 anim-slide-up delay-5" id="cardAlerta">
-                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Alerta
-                    </p>
-                    <p class="text-sm font-bold" id="kpiAlertaTexto">--</p>
-                    <p class="text-[10px] mt-1" id="kpiAlertaSubtexto">Nenhum dado</p>
-                </div>
-            </div>
-
-            <!-- ===== RESULTADO GERAL ===== -->
-            <div class="card p-5 mb-6 anim-slide-up delay-6" id="cardResultadoGeral">
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs text-base-300 font-medium uppercase tracking-wider">
-                        <i class="fa-solid fa-wallet mr-1.5"></i>Lucro Liquido Acumulado
-                    </p>
-                    <div id="resultadoTendencia" class="hidden items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full"></div>
-                </div>
-                <p class="text-3xl sm:text-4xl font-bold tracking-tight mb-4" id="kpiLucroTotal">R$ 0,00</p>
-
-                <!-- Barra de progresso da meta -->
-                <div class="mb-2">
-                    <div class="flex justify-between text-[10px] text-base-300 mb-1">
-                        <span>Progresso da meta</span>
-                        <span id="metaPercentual">0%</span>
-                    </div>
-                    <div class="w-full h-2 bg-base-600 rounded-full overflow-hidden">
-                        <div id="metaBarra" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background: #4a8eff;"></div>
-                    </div>
-                </div>
-                <p class="text-[10px] text-base-400" id="metaDescricao">Registre dias para acompanhar</p>
-            </div>
-        </section>
-
-        <!-- ===== EMPTY STATE ===== -->
-        <section id="emptyState" class="text-center py-16 anim-fade-in">
-            <div class="float-icon inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-base-700 border border-base-500 mb-5">
-                <i class="fa-solid fa-steering-wheel text-3xl text-base-400"></i>
-            </div>
-            <h3 class="text-lg font-semibold text-base-200 mb-2">Nenhum registro ainda</h3>
-            <p class="text-sm text-base-400 max-w-xs mx-auto">Preencha os dados do seu dia acima e clique em Registrar para acompanhar sua performance.</p>
-        </section>
-
-        <!-- ===== HISTÓRICO ===== -->
-        <section id="historicoSection" class="hidden" aria-label="Historico de registros">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-semibold text-base-200 uppercase tracking-wider">
-                    <i class="fa-solid fa-clock-rotate-left mr-1.5 text-blue/60 text-xs"></i>Historico
-                </h2>
-                <button id="btnLimparTudo" class="text-[11px] text-base-400 hover:text-red transition-colors font-medium px-2 py-1 rounded-lg hover:bg-red/5">
-                    Limpar tudo
-                </button>
-            </div>
-
-            <!-- Lista mobile / Tabela desktop -->
-            <div id="historicoLista" class="space-y-2">
-                <!-- Registros inseridos via JS -->
-            </div>
-        </section>
-
-        <!-- ===== FOOTER ===== -->
-        <footer class="mt-12 text-center text-[10px] text-base-400/50">
-            <p>DriverCtrl &mdash; Dados salvos localmente no seu navegador</p>
-        </footer>
-    </div>
-
-    <!-- ===== JAVASCRIPT ===== -->
-    <script>
-    (function() {
-        'use strict';
-
-        // =====================================================
-        // CONSTANTES E CONFIGURAÇÃO
-        // =====================================================
-
-        // Custos fixos mensais (ocultos do usuário)
-        const CUSTOS_FIXOS = [
-            { descricao: 'Parcela do Carro',          valor: 760.00 },
-            { descricao: 'Conta Operacional 1',       valor: 980.00 },
-            { descricao: 'Conta Estrutural 2',        valor: 550.00 },
-            { descricao: 'Conta Estrutural 3',        valor: 700.00 },
-            { descricao: 'Troca de Oleo Proporcional', valor: 270.00 },
-            { descricao: 'Reserva Financeira Mensal', valor: 500.00 },
-        ];
-        const CUSTOS_FIXOS_TOTAIS = CUSTOS_FIXOS.reduce((s, c) => s + c.valor, 0); // R$ 3.760,00
-
-        // Parâmetros operacionais fixos
-        const CONSUMO_VEICULO  = 9.5;    // km por litro
-        const KM_MENSAL        = 3322;   // km por mês (média histórica)
-        const HORAS_MENSAL     = 208.5;  // horas por mês (8h/dia, 6 dias/semana)
-        const META_POR_KM      = 1.80;   // R$ por KM
-        const ALARME_POR_KM    = 1.75;   // limite mínimo aceitável
-
-        // Chave do LocalStorage
-        const STORAGE_KEY = 'driverctrl_registros';
-
-        // =====================================================
-        // ESTADO DA APLICAÇÃO
-        // =====================================================
-        let registros = [];
-        let modalCallback = null;
-
-        // =====================================================
-        // REFERÊNCIAS DO DOM
-        // =====================================================
-        const $ = (sel) => document.querySelector(sel);
-        const $$ = (sel) => document.querySelectorAll(sel);
-
-        const formRegistro   = $('#formRegistro');
-        const inputData      = $('#inputData');
-        const inputKmInicial = $('#inputKmInicial');
-        const inputKmFinal   = $('#inputKmFinal');
-        const inputFaturamento = $('#inputFaturamento');
-        const inputGasolina  = $('#inputGasolina');
-
-        const dashboardSection = $('#dashboardSection');
-        const emptyState       = $('#emptyState');
-        const historicoSection = $('#historicoSection');
-        const historicoLista   = $('#historicoLista');
-
-        // =====================================================
-        // UTILITÁRIOS
-        // =====================================================
-
-        /** Formata valor como moeda brasileira */
-        function fmtMoeda(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        /** Formata número com decimais */
-        function fmtNum(valor, dec = 2) {
-            return valor.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-        }
-
-        /** Formata data ISO para DD/MM */
-        function fmtData(isoStr) {
-            const [a, m, d] = isoStr.split('-');
-            return `${d}/${m}`;
-        }
-
-        /** Formata data ISO completa DD/MM/AAAA */
-        function fmtDataFull(isoStr) {
-            const [a, m, d] = isoStr.split('-');
-            return `${d}/${m}/${a}`;
-        }
-
-        /** Retorna data de hoje em formato ISO (YYYY-MM-DD) */
-        function hojeISO() {
-            const d = new Date();
-            return d.getFullYear() + '-' +
-                   String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                   String(d.getDate()).padStart(2, '0');
-        }
-
-        // =====================================================
-        // CÁLCULOS FINANCEIROS
-        // =====================================================
-
-        /**
-         * Calcula todos os indicadores de um único dia
-         * @returns {Object} Dados calculados do registro
-         */
-        function calcularDia(kmInicial, kmFinal, faturamentoBruto, precoGasolina) {
-            const kmRodado          = kmFinal - kmInicial;
-            const litrosConsumidos  = kmRodado / CONSUMO_VEICULO;
-            const custoGasolina     = litrosConsumidos * precoGasolina;
-            const rateioFixos       = (kmRodado / KM_MENSAL) * CUSTOS_FIXOS_TOTAIS;
-            const horasProporcionais = (kmRodado / KM_MENSAL) * HORAS_MENSAL;
-            const ganhoPorKm        = kmRodado > 0 ? faturamentoBruto / kmRodado : 0;
-            const cetPorKm          = kmRodado > 0 ? (custoGasolina + rateioFixos) / kmRodado : 0;
-            const lucroPorKm        = ganhoPorKm - cetPorKm;
-            const custoPorHora      = horasProporcionais > 0 ? (custoGasolina + rateioFixos) / horasProporcionais : 0;
-            const lucroLiquido      = faturamentoBruto - custoGasolina - rateioFixos;
-
-            return {
-                kmRodado, litrosConsumidos, custoGasolina, rateioFixos,
-                horasProporcionais, ganhoPorKm, cetPorKm, lucroPorKm,
-                custoPorHora, lucroLiquido
-            };
-        }
-
-        /**
-         * Calcula os KPIs acumulados de todos os registros
-         * @returns {Object|null} Indicadores consolidados
-         */
-        function calcularAcumulado() {
-            if (registros.length === 0) return null;
-
-            let kmTotal = 0, faturamentoTotal = 0, custoGasolinaTotal = 0;
-            let rateioFixosTotal = 0, horasTotais = 0, lucroTotal = 0;
-
-            registros.forEach(r => {
-                kmTotal            += r.kmRodado;
-                faturamentoTotal   += r.faturamentoBruto;
-                custoGasolinaTotal += r.custoGasolina;
-                rateioFixosTotal   += r.rateioFixos;
-                horasTotais        += r.horasProporcionais;
-                lucroTotal         += r.lucroLiquido;
-            });
-
-            const ganhoPorKm   = kmTotal > 0 ? faturamentoTotal / kmTotal : 0;
-            const cetPorKm     = kmTotal > 0 ? (custoGasolinaTotal + rateioFixosTotal) / kmTotal : 0;
-            const lucroPorKm   = ganhoPorKm - cetPorKm;
-            const custoPorHora = horasTotais > 0 ? (custoGasolinaTotal + rateioFixosTotal) / horasTotais : 0;
-
-            return {
-                dias: registros.length,
-                kmTotal, faturamentoTotal, custoGasolinaTotal,
-                rateioFixosTotal, horasTotais, lucroTotal,
-                ganhoPorKm, cetPorKm, lucroPorKm, custoPorHora
-            };
-        }
-
-        // =====================================================
-        // PERSISTÊNCIA (LOCALSTORAGE)
-        // =====================================================
-
-        function salvarRegistros() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
-            } catch (e) {
-                mostrarToast('Erro ao salvar dados localmente.', 'erro');
-            }
-        }
-
-        function carregarRegistros() {
-            try {
-                const dados = localStorage.getItem(STORAGE_KEY);
-                registros = dados ? JSON.parse(dados) : [];
-                // Ordenar por data crescente
-                registros.sort((a, b) => a.data.localeCompare(b.data));
-            } catch (e) {
-                registros = [];
-            }
-        }
-
-        // =====================================================
-        // TOAST (NOTIFICAÇÕES)
-        // =====================================================
-
-        function mostrarToast(mensagem, tipo = 'sucesso') {
-            const container = $('#toastContainer');
-            const toast = document.createElement('div');
-
-            const icones = {
-                sucesso: 'fa-circle-check',
-                erro:    'fa-circle-xmark',
-                info:    'fa-circle-info',
-            };
-            const cores = {
-                sucesso: 'border-green/30 bg-green/10 text-green',
-                erro:    'border-red/30 bg-red/10 text-red',
-                info:    'border-blue/30 bg-blue/10 text-blue',
-            };
-
-            toast.className = `toast flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-medium shadow-lg ${cores[tipo] || cores.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icones[tipo] || icones.info}"></i><span>${mensagem}</span>`;
-            container.appendChild(toast);
-
-            // Remover após 3.5 segundos
-            setTimeout(() => {
-                toast.classList.add('hiding');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        // =====================================================
-        // MODAL DE CONFIRMAÇÃO
-        // =====================================================
-
-        function mostrarModal(mensagem, onConfirm) {
-            const modal = $('#confirmModal');
-            $('#modalMessage').textContent = mensagem;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            modalCallback = onConfirm;
-        }
-
-        function esconderModal() {
-            const modal = $('#confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modalCallback = null;
-        }
-
-        $('#modalCancel').addEventListener('click', esconderModal);
-        $('#modalOverlay').addEventListener('click', esconderModal);
-        $('#modalConfirm').addEventListener('click', () => {
-            if (typeof modalCallback === 'function') modalCallback();
-            esconderModal();
-        });
-
-        // =====================================================
-        // MODAL DE CUSTOS FIXOS
-        // =====================================================
-
-        $('#btnVerCustos').addEventListener('click', () => {
-            const modal = $('#costsModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-
-        $('#costsClose').addEventListener('click', () => {
-            $('#costsModal').classList.add('hidden');
-            $('#costsModal').classList.remove('flex');
-        });
-
-        $('#costsOverlay').addEventListener('click', () => {
-            $('#costsModal').classList.add('hidden');
-            $('#costsModal').classList.remove('flex');
-        });
-
-        // =====================================================
-        // ANIMAÇÃO DE CONTAGEM (COUNT UP)
-        // =====================================================
-
-        function animarValor(elemento, valorFinal, prefixo = '', sufixo = '', decimais = 2, duracao = 700) {
-            const inicio = performance.now();
-            const valorInicial = 0;
-
-            function passo(agora) {
-                const decorrido = agora - inicio;
-                const progresso = Math.min(decorrido / duracao, 1);
-                // Ease out cubic
-                const ease = 1 - Math.pow(1 - progresso, 3);
-                const valorAtual = valorInicial + (valorFinal - valorInicial) * ease;
-
-                if (Math.abs(valorFinal) >= 1000) {
-                    elemento.textContent = prefixo + fmtNum(valorAtual, decimais) + sufixo;
-                } else {
-                    elemento.textContent = prefixo + fmtNum(valorAtual, decimais) + sufixo;
-                }
-
-                if (progresso < 1) {
-                    requestAnimationFrame(passo);
-                } else {
-                    // Valor final exato
-                    elemento.textContent = prefixo + fmtNum(valorFinal, decimais) + sufixo;
-                    elemento.classList.add('anim-count-pulse');
-                    setTimeout(() => elemento.classList.remove('anim-count-pulse'), 300);
-                }
-            }
-
-            requestAnimationFrame(passo);
-        }
-
-        // =====================================================
-        // RENDERIZAÇÃO DO DASHBOARD
-        // =====================================================
-
-        function renderizarDashboard() {
-            const dados = calcularAcumulado();
-
-            if (!dados) {
-                dashboardSection.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                historicoSection.classList.add('hidden');
-                return;
-            }
-
-            dashboardSection.classList.remove('hidden');
-            emptyState.classList.add('hidden');
-            historicoSection.classList.remove('hidden');
-
-            // --- Resumo Rápido ---
-            const primeiraData = fmtData(registros[0].data);
-            const ultimaData = fmtData(registros[registros.length - 1].data);
-            $('#resumoTexto').textContent = `${dados.dias} dia${dados.dias > 1 ? 's' : ''} registrado${dados.dias > 1 ? 's' : ''} | ${primeiraData} - ${ultimaData}`;
-
-            // --- KPIs com animação ---
-            animarValor($('#kpiKmRodado'), dados.kmTotal, '', ' km', 0);
-            $('#kpiKmMedia').textContent = fmtNum(dados.kmTotal / dados.dias, 0) + ' km/dia';
-
-            animarValor($('#kpiGanhoKm'), dados.ganhoPorKm, 'R$ ', '', 2);
-
-            // Meta do ganho por KM
-            const ganhoKmMeta = $('#kpiGanhoKmMeta');
-            const cardGanhoKm = $('#cardGanhoKm');
-            if (dados.ganhoPorKm >= META_POR_KM) {
-                ganhoKmMeta.textContent = 'Meta atingida!';
-                ganhoKmMeta.className = 'text-[10px] mt-1 text-green font-medium';
-                cardGanhoKm.classList.add('glow-green');
-                cardGanhoKm.classList.remove('glow-red');
-            } else {
-                ganhoKmMeta.textContent = 'Abaixo da meta';
-                ganhoKmMeta.className = 'text-[10px] mt-1 text-red';
-                cardGanhoKm.classList.remove('glow-green');
-                if (dados.ganhoPorKm < ALARME_POR_KM) {
-                    cardGanhoKm.classList.add('glow-red');
-                } else {
-                    cardGanhoKm.classList.remove('glow-red');
-                }
-            }
-
-            animarValor($('#kpiCetKm'), dados.cetPorKm, 'R$ ', '', 2);
-
-            // Lucro por KM
-            const kpiLucroKm = $('#kpiLucroKm');
-            const cardLucroKm = $('#cardLucroKm');
-            animarValor(kpiLucroKm, dados.lucroPorKm, 'R$ ', '', 2);
-            if (dados.lucroPorKm >= 0) {
-                kpiLucroKm.className = 'text-xl sm:text-2xl font-bold text-green';
-                cardLucroKm.classList.add('glow-green');
-                cardLucroKm.classList.remove('glow-red');
-            } else {
-                kpiLucroKm.className = 'text-xl sm:text-2xl font-bold text-red';
-                cardLucroKm.classList.remove('glow-green');
-                cardLucroKm.classList.add('glow-red');
-            }
-
-            animarValor($('#kpiCustoHora'), dados.custoPorHora, 'R$ ', '', 2);
-            $('#kpiHorasInfo').textContent = fmtNum(dados.horasTotais, 1) + 'h trabalhadas';
-
-            // --- Alerta Operacional ---
-            const alertaTexto = $('#kpiAlertaTexto');
-            const alertaSubtexto = $('#kpiAlertaSubtexto');
-            const cardAlerta = $('#cardAlerta');
-
-            if (dados.ganhoPorKm >= META_POR_KM) {
-                alertaTexto.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Operacao Saudavel';
-                alertaTexto.className = 'text-sm font-bold text-green';
-                alertaSubtexto.textContent = 'Ganho/KM na meta ou acima';
-                alertaSubtexto.className = 'text-[10px] mt-1 text-green/60';
-                cardAlerta.classList.add('glow-green');
-                cardAlerta.classList.remove('glow-red');
-            } else if (dados.ganhoPorKm >= ALARME_POR_KM) {
-                alertaTexto.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i>Atencao';
-                alertaTexto.className = 'text-sm font-bold text-yellow';
-                alertaSubtexto.textContent = 'Ganho/KM entre R$ 1,75 e R$ 1,80';
-                alertaSubtexto.className = 'text-[10px] mt-1 text-yellow/60';
-                cardAlerta.classList.remove('glow-green', 'glow-red');
-            } else {
-                alertaTexto.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Alerta Critico';
-                alertaTexto.className = 'text-sm font-bold text-red';
-                alertaSubtexto.textContent = 'Ganho/KM abaixo de R$ 1,75!';
-                alertaSubtexto.className = 'text-[10px] mt-1 text-red/60';
-                cardAlerta.classList.add('glow-red');
-                cardAlerta.classList.remove('glow-green');
-            }
-
-            // --- Resultado Geral ---
-            const kpiLucroTotal = $('#kpiLucroTotal');
-            const cardResultado = $('#cardResultadoGeral');
-            const metaBarra = $('#metaBarra');
-            const metaPerc = $('#metaPercentual');
-            const metaDesc = $('#metaDescricao');
-            const tendencia = $('#resultadoTendencia');
-
-            animarValor(kpiLucroTotal, dados.lucroTotal, 'R$ ', '', 2, 900);
-
-            if (dados.lucroTotal >= 0) {
-                kpiLucroTotal.className = 'text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-blue';
-                cardResultado.classList.add('glow-blue');
-                cardResultado.classList.remove('glow-red');
-            } else {
-                kpiLucroTotal.className = 'text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-red';
-                cardResultado.classList.remove('glow-blue');
-                cardResultado.classList.add('glow-red');
-            }
-
-            // Tendência (comparar últimos 3 dias com 3 anteriores)
-            if (dados.dias >= 4) {
-                const metade = Math.floor(registros.length / 2);
-                const recentes = registros.slice(-Math.min(3, metade));
-                const anteriores = registros.slice(-Math.min(6, registros.length), -Math.min(3, metade));
-
-                if (anteriores.length > 0) {
-                    const mediaRecente = recentes.reduce((s, r) => s + r.lucroLiquido, 0) / recentes.length;
-                    const mediaAnterior = anteriores.reduce((s, r) => s + r.lucroLiquido, 0) / anteriores.length;
-
-                    tendencia.classList.remove('hidden');
-                    tendencia.classList.add('flex');
-
-                    if (mediaRecente > mediaAnterior) {
-                        tendencia.innerHTML = '<i class="fa-solid fa-arrow-up text-[10px]"></i> Tendencia positiva';
-                        tendencia.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green/10 text-green border border-green/20';
-                    } else if (mediaRecente < mediaAnterior) {
-                        tendencia.innerHTML = '<i class="fa-solid fa-arrow-down text-[10px]"></i> Tendencia negativa';
-                        tendencia.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-red/10 text-red border border-red/20';
-                    } else {
-                        tendencia.innerHTML = '<i class="fa-solid fa-minus text-[10px]"></i> Estavel';
-                        tendencia.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-base-600 text-base-300 border border-base-500';
-                    }
-                }
-            } else {
-                tendencia.classList.add('hidden');
-                tendencia.classList.remove('flex');
-            }
-
-            // Barra de meta: % do ganho/KM em relação à meta de R$ 1,80
-            const pctMeta = Math.min((dados.ganhoPorKm / META_POR_KM) * 100, 150);
-            metaBarra.style.width = pctMeta + '%';
-            metaPerc.textContent = fmtNum(pctMeta, 0) + '%';
-
-            if (pctMeta >= 100) {
-                metaBarra.style.background = 'linear-gradient(90deg, #00d68f, #00b377)';
-                metaDesc.textContent = 'Meta de R$ 1,80/KM atingida. Parabens!';
-                metaDesc.className = 'text-[10px] text-green/70';
-            } else if (pctMeta >= 95) {
-                metaBarra.style.background = 'linear-gradient(90deg, #ffb830, #e6a020)';
-                metaDesc.textContent = 'Quase na meta. Faltam ' + fmtNum(META_POR_KM - dados.ganhoPorKm, 2) + ' por KM.';
-                metaDesc.className = 'text-[10px] text-yellow/70';
-            } else {
-                metaBarra.style.background = 'linear-gradient(90deg, #ff4757, #cc2235)';
-                metaDesc.textContent = 'Abaixo da meta. Faltam ' + fmtNum(META_POR_KM - dados.ganhoPorKm, 2) + ' por KM.';
-                metaDesc.className = 'text-[10px] text-red/70';
-            }
-
-            // --- Gráfico de Barras ---
-            renderizarGrafico();
-
-            // --- Histórico ---
-            renderizarHistorico();
-        }
-
-        // =====================================================
-        // GRÁFICO DE BARRAS (CSS PURO)
-        // =====================================================
-
-        function renderizarGrafico() {
-            const container = $('#barChart');
-            container.innerHTML = '';
-
-            // Últimos 12 registros
-            const ultimos = registros.slice(-12);
-            if (ultimos.length === 0) return;
-
-            // Encontrar o maior valor absoluto para escala
-            const maxAbs = Math.max(...ultimos.map(r => Math.abs(r.lucroLiquido)), 1);
-
-            ultimos.forEach((reg, i) => {
-                const coluna = document.createElement('div');
-                coluna.className = 'flex-1 flex flex-col items-center gap-1 min-w-0';
-
-                const altura = Math.max((Math.abs(reg.lucroLiquido) / maxAbs) * 100, 4);
-                const cor = reg.lucroLiquido >= 0 ? '#00d68f' : '#ff4757';
-
-                const barra = document.createElement('div');
-                barra.className = 'bar-chart-bar w-full cursor-pointer relative group';
-                barra.style.height = '0%';
-                barra.style.background = cor;
-                barra.title = `${fmtDataFull(reg.data)}: ${fmtMoeda(reg.lucroLiquido)}`;
-
-                // Tooltip no hover
-                const tooltip = document.createElement('div');
-                tooltip.className = 'absolute -top-8 left-1/2 -translate-x-1/2 bg-base-500 text-base-100 text-[9px] font-medium px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10';
-                tooltip.textContent = fmtMoeda(reg.lucroLiquido);
-                barra.appendChild(tooltip);
-
-                const label = document.createElement('span');
-                label.className = 'bar-label text-[9px] text-base-400 leading-none';
-                label.textContent = fmtData(reg.data);
-
-                coluna.appendChild(barra);
-                coluna.appendChild(label);
-                container.appendChild(coluna);
-
-                // Animar altura com delay
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        barra.style.height = altura + '%';
-                    }, i * 60);
-                });
-            });
-        }
-
-        // =====================================================
-        // HISTÓRICO DE REGISTROS
-        // =====================================================
-
-        function renderizarHistorico() {
-            historicoLista.innerHTML = '';
-
-            // Mostrar do mais recente para o mais antigo
-            const invertidos = [...registros].reverse();
-
-            invertidos.forEach((reg, idx) => {
-                const idxReal = registros.length - 1 - idx;
-                const lucroCor = reg.lucroLiquido >= 0 ? 'text-green' : 'text-red';
-
-                const row = document.createElement('div');
-                row.className = 'history-row card px-4 py-3 flex items-center gap-3 anim-slide-up';
-                row.style.animationDelay = Math.min(idx * 0.04, 0.4) + 's';
-
-                row.innerHTML = `
-                    <div class="flex-shrink-0 w-11 text-center">
-                        <p class="text-xs font-bold text-base-100">${fmtData(reg.data).split('/')[0]}</p>
-                        <p class="text-[9px] text-base-400">${fmtData(reg.data).split('/')[1]}</p>
-                    </div>
-                    <div class="flex-1 min-w-0 grid grid-cols-3 gap-x-2 text-[11px]">
-                        <div>
-                            <p class="text-base-400">KM</p>
-                            <p class="text-base-100 font-medium">${fmtNum(reg.kmRodado, 0)}</p>
-                        </div>
-                        <div>
-                            <p class="text-base-400">Fatur.</p>
-                            <p class="text-base-100 font-medium">${fmtMoeda(reg.faturamentoBruto)}</p>
-                        </div>
-                        <div>
-                            <p class="text-base-400">Lucro</p>
-                            <p class="font-bold ${lucroCor}">${fmtMoeda(reg.lucroLiquido)}</p>
-                        </div>
-                    </div>
-                    <button class="btn-delete flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-base-400 text-xs" data-idx="${idxReal}" aria-label="Excluir registro do dia ${fmtDataFull(reg.data)}">
-                        <i class="fa-solid fa-trash-can pointer-events-none"></i>
-                    </button>
-                `;
-
-                historicoLista.appendChild(row);
-            });
-
-            // Event delegation para botões de excluir
-            historicoLista.querySelectorAll('.btn-delete').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const idx = parseInt(this.dataset.idx);
-                    const reg = registros[idx];
-                    if (!reg) return;
-                    mostrarModal(
-                        `Excluir registro de ${fmtDataFull(reg.data)} (${fmtNum(reg.kmRodado, 0)} km)?`,
-                        () => excluirRegistro(idx)
-                    );
-                });
-            });
-        }
-
-        // =====================================================
-        // AÇÕES
-        // =====================================================
-
-        /** Valida e submete o formulário */
-        function handleRegistro(e) {
-            e.preventDefault();
-            limparErros();
-
-            const data           = inputData.value || hojeISO();
-            const kmInicial      = parseFloat(inputKmInicial.value);
-            const kmFinal        = parseFloat(inputKmFinal.value);
-            const faturamento    = parseFloat(inputFaturamento.value);
-            const precoGasolina  = parseFloat(inputGasolina.value);
-
-            let valido = true;
-
-            // Validações
-            if (isNaN(kmInicial) || kmInicial < 0) {
-                mostrarErro('erroKmInicial', 'KM invalido');
-                valido = false;
-            }
-            if (isNaN(kmFinal) || kmFinal <= 0) {
-                mostrarErro('erroKmFinal', 'KM invalido');
-                valido = false;
-            }
-            if (!isNaN(kmInicial) && !isNaN(kmFinal) && kmFinal <= kmInicial) {
-                mostrarErro('erroKmFinal', 'KM final deve ser maior');
-                valido = false;
-            }
-            if (isNaN(faturamento) || faturamento <= 0) {
-                mostrarErro('erroFaturamento', 'Valor invalido');
-                valido = false;
-            }
-            if (isNaN(precoGasolina) || precoGasolina <= 0) {
-                mostrarErro('erroGasolina', 'Valor invalido');
-                valido = false;
-            }
-
-            // Aviso se KM Inicial não bater com último KM Final
-            if (valido && registros.length > 0) {
-                const ultimo = registros[registros.length - 1];
-                if (kmInicial !== ultimo.kmFinal && kmInicial < ultimo.kmFinal) {
-                    mostrarToast(`KM inicial menor que o ultimo KM final (${fmtNum(ultimo.kmFinal, 0)} km). Verifique.`, 'info');
-                }
-            }
-
-            if (!valido) return;
-
-            // Calcular indicadores do dia
-            const calc = calcularDia(kmInicial, kmFinal, faturamento, precoGasolina);
-
-            // Criar registro
-            const registro = {
-                id: Date.now(),
-                data,
-                kmInicial,
-                kmFinal,
-                faturamentoBruto: faturamento,
-                precoGasolina,
-                ...calc
-            };
-
-            // Adicionar e ordenar por data
-            registros.push(registro);
-            registros.sort((a, b) => a.data.localeCompare(b.data));
-
-            // Persistir
-            salvarRegistros();
-
-            // Re-renderizar
-            renderizarDashboard();
-
-            // Feedback
-            mostrarToast(`Dia registrado: ${fmtNum(calc.kmRodado, 0)} km | Lucro: ${fmtMoeda(calc.lucroLiquido)}`, calc.lucroLiquido >= 0 ? 'sucesso' : 'info');
-
-            // Preparar formulário para próximo dia
-            inputKmInicial.value = kmFinal;
-            inputKmFinal.value = '';
-            inputFaturamento.value = '';
-            // Manter preço da gasolina (muda pouco)
-            inputData.value = hojeISO();
-
-            // Focus no KM Final para agilizar
-            inputKmFinal.focus();
-        }
-
-        /** Exclui um registro pelo índice */
-        function excluirRegistro(idx) {
-            if (idx < 0 || idx >= registros.length) return;
-            registros.splice(idx, 1);
-            salvarRegistros();
-            renderizarDashboard();
-            mostrarToast('Registro excluido.', 'info');
-        }
-
-        /** Limpa todos os registros */
-        function limparTudo() {
-            mostrarModal(
-                'Tem certeza que deseja apagar TODOS os registros? Esta acao nao pode ser desfeita.',
-                () => {
-                    registros = [];
-                    salvarRegistros();
-                    renderizarDashboard();
-                    // Limpar formulário
-                    inputKmInicial.value = '';
-                    inputKmFinal.value = '';
-                    inputFaturamento.value = '';
-                    inputGasolina.value = '';
-                    inputData.value = hojeISO();
-                    mostrarToast('Todos os registros foram apagados.', 'info');
-                }
-            );
-        }
-
-        // =====================================================
-        // VALIDAÇÃO VISUAL
-        // =====================================================
-
-        function mostrarErro(id, msg) {
-            const el = $('#' + id);
-            el.textContent = msg;
-            el.classList.remove('hidden');
-        }
-
-        function limparErros() {
-            ['erroKmInicial', 'erroKmFinal', 'erroFaturamento', 'erroGasolina'].forEach(id => {
-                const el = $('#' + id);
-                el.textContent = '';
-                el.classList.add('hidden');
-            });
-        }
-
-        // =====================================================
-        // INICIALIZAÇÃO
-        // =====================================================
-
-        function init() {
-            // Preencher data de hoje
-            inputData.value = hojeISO();
-
-            // Carregar dados salvos
-            carregarRegistros();
-
-            // Se houver registros, pré-preencher KM Inicial com o último KM Final
-            if (registros.length > 0) {
-                inputKmInicial.value = registros[registros.length - 1].kmFinal;
-                inputGasolina.value = registros[registros.length - 1].precoGasolina;
-            }
-
-            // Renderizar dashboard
-            renderizarDashboard();
-
-            // Event listeners
-            formRegistro.addEventListener('submit', handleRegistro);
-            $('#btnLimparTudo').addEventListener('click', limparTudo);
-
-            // Fechar modais com Escape
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    esconderModal();
-                    $('#costsModal').classList.add('hidden');
-                    $('#costsModal').classList.remove('flex');
-                }
-            });
-        }
-
-        // Executar quando o DOM estiver pronto
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', init);
-        } else {
-            init();
-        }
-
-    })();
-    </script>
-</body>
-</html>
+
+<!DOCTYPE html><html lang="en"><head>
+		<meta charset="utf-8">
+		<link rel="icon" type="image/png" sizes="512x512" href="https://z-cdn.chatglm.cn/z-ai/static/logo.svg">
+		<link rel="shortcut icon" href="https://z-cdn.chatglm.cn/z-ai/static/logo.svg">
+		<link rel="apple-touch-icon" sizes="512x512" href="https://z-cdn.chatglm.cn/z-ai/static/logo.svg">
+		<meta name="apple-mobile-web-app-title" content="Z.ai - Advanced AI Chatbot &amp; Agent powered by GLM-5.2">
+		
+		<meta name="keywords" content="GLM-4.6, GLM 4.6, GLM-4.6-Air, GLM 4.6 Air, GLM 4.5, GLM4.5, GLM4.6, Deep Research, z ai, z.ai, GLM 4.5 AI, GLM 4.6 AI, GLM AI, Chat Z, zai, Chat AI, GLM, z.ia, Chat Z AI, AI chat, chatbot, z.ai chat, free ai chat, free AI, free ai chat no login, GLM-4.5, GLM-4.5 chat, GLM-4.1V, GLM-4.5V, AI assistant chat, AI PPT, AI presentation, AI presentation maker, AI slides maker, AI slides, slide deck, pitch deck, AI deck generator, free pitch deck generator, AI PPT, AI PPT maker, AI for Google Slides, AI for PowerPoint, AI writer, AI writing assistant, AI code generator, full stack code generation, AI full stack developer, claude code, Roo Code, Cline, Kilo Code, OpenCode, Codex, Cursor, GLM Coding Plan, GLM Coding, AI Coding, code writer ai, magic design, magic design tool, AI inspiration board, visual brainstorming AI, chat with AI, AI对话, AI聊天, 聊天机器人, 免费AI聊天, AI做PPT, AI写作, AI编程, 全栈开发, 灵感画板, AI tool, AI helper, AI for students, AI for marketers, AI for content creation, ChatGPT, chatgpt free, Free ChatGPT, gpt chat, Gemini, Grok, Claude, Poe AI, YouChat, Jasper AI, deepseek, qwen, 豆包, 文心一言, AI搜问答, 写作灵感AI, 代码解释工具, PPT思路生成, 如何用AI做PPT, create pitch deck from brief, AI business plan presentation, marketing report slides, AI academic paper assistant, AI legal contract drafting, write social media calendar, AI email responder,  VS Code AI assistant, AI for Notion, AI for Figma, AI math problem solver from image, AI geoguessr solver, image to code generator, table extractor from image, chart data extractor, document analysis AI, image caption generator, visual Q&amp;A, 看图猜成语, AI拍照解题, 数学题解答, 物理题解答, GeoGuess AI, 图片转表格, 图片读数据, 看图问答, analyze video, summarize video content, generate video transcript, find object in image, what is in this picture, 视频分析, 视频内容摘要, 生成视频字幕, 图片里有什么, 识别图中物体, GLM-4.7, GLM 4.7, GLM4.7, skills, coding plan, GLM-5, GLM-5.0, GLM5, GLM 5, Pony, Pony Alpha, GLM-5.2, GLM 5.2, GLM5.2, long-horizon, long-running">
+
+		<link rel="manifest" href="https://z-cdn.chatglm.cn/z-ai/frontend/static/manifest.json">
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+		
+		<meta name="referrer" content="no-referrer">
+		<link rel="search" type="application/opensearchdescription+xml" title="Z.ai - Advanced AI Chatbot &amp; Agent powered by GLM-5.2" href="https://z-cdn.chatglm.cn/z-ai/frontend/static/opensearch.xml">
+		<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-Z8QTHYBHP3"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag('js', new Date());
+
+			gtag('config', 'G-Z8QTHYBHP3');
+		</script>
+
+		<script>
+			let metrics = {};
+			const observer = new PerformanceObserver((list) => {
+				const entries = list.getEntries();
+
+				entries.forEach((entry) => {
+					// 根据不同的entry类型处理不同的性能指标
+					switch (entry.entryType) {
+						case 'navigation':
+							{
+								const navEntry = entry;
+								metrics = {
+									...metrics,
+									dns: navEntry.domainLookupEnd - navEntry.domainLookupStart,
+									response: navEntry.responseEnd - navEntry.responseStart,
+									dom_parse: navEntry.domInteractive - navEntry.responseEnd,
+									dom_ready: navEntry.domContentLoadedEventEnd - navEntry.fetchStart,
+									resource: navEntry.domComplete - navEntry.domContentLoadedEventEnd,
+									first_interactive: navEntry.domInteractive - navEntry.fetchStart,
+									first_byte: navEntry.responseStart - navEntry.domainLookupStart,
+									loaded: navEntry.loadEventEnd - navEntry.fetchStart
+								};
+								sessionStorage.setItem('performance', JSON.stringify(metrics));
+								// 发送性能指标到阿里云日志服务
+							}
+							break;
+
+						case 'paint':
+							if (entry.name === 'first-paint') {
+								metrics = {
+									...metrics,
+									first_paint: entry.startTime
+								};
+								sessionStorage.setItem('performance', JSON.stringify(metrics));
+							}
+							if (entry.name === 'first-contentful-paint') {
+								metrics = {
+									...metrics,
+									first_contentful_paint: entry.startTime
+								};
+								sessionStorage.setItem('performance', JSON.stringify(metrics));
+							}
+							break;
+					}
+				});
+			});
+
+			// 观察的性能指标类型
+			observer.observe({
+				entryTypes: ['navigation', 'paint']
+			});
+		</script>
+
+		<script>
+			function resizeIframe(obj) {
+				obj.style.height = obj.contentWindow.document.documentElement.scrollHeight + 'px';
+			}
+		</script>
+
+		<script>
+			// On page load or when changing themes, best to add inline in `head` to avoid FOUC
+			const initTheme = () => {
+				const metaThemeColorTag = document.querySelector('meta[name="theme-color"]');
+				// 取用户浏览器设置的主题
+				// const prefersTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+				const prefersTheme = 'light';
+
+				if (!localStorage?.theme) {
+					localStorage.theme = prefersTheme;
+				}
+
+				if (localStorage.theme === 'system') {
+					document.documentElement.classList.add(prefersTheme);
+					metaThemeColorTag.setAttribute(
+						'content',
+						prefersTheme === 'light' ? '#F4F6F8' : '#141618'
+					);
+				} else if (localStorage.theme === 'light') {
+					document.documentElement.classList.add('light');
+					metaThemeColorTag.setAttribute('content', '#F4F6F8');
+				} else {
+					document.documentElement.classList.add('dark');
+					metaThemeColorTag.setAttribute('content', '#141618');
+				}
+
+				// window.matchMedia('(prefers-color-scheme: dark)').addListener((e) => {
+				// 	if (localStorage.theme === 'system') {
+				// 		if (e.matches) {
+				// 			document.documentElement.classList.add('dark');
+				// 			document.documentElement.classList.remove('light');
+				// 			metaThemeColorTag.setAttribute('content', '#141618');
+				// 		} else {
+				// 			document.documentElement.classList.add('light');
+				// 			document.documentElement.classList.remove('dark');
+				// 			metaThemeColorTag.setAttribute('content', '#F4F6F8');
+				// 		}
+				// 	}
+				// });
+			};
+			initTheme();
+		</script>
+
+		
+
+		<script>
+			// 炫酷的控制台介绍 - 根据语言显示
+			(function () {
+				// 检测用户语言偏好
+				const userLang = navigator.language || navigator.userLanguage;
+				const isChinese =
+					userLang.startsWith('zh') ||
+					userLang.includes('CN') ||
+					userLang.includes('TW') ||
+					userLang.includes('HK');
+
+				// 共同的 ASCII Logo
+				const logoLines = [
+					'%c███████╗     █████╗ ██╗',
+					'%c╚══███╔╝    ██╔══██╗██║',
+					'%c  ███╔╝     ███████║██║',
+					'%c ███╔╝      ██╔══██║██║',
+					'%c███████╗ ██╗██║  ██║██║',
+					'%c╚══════╝ ╚═╝╚═╝  ╚═╝╚═╝'
+				];
+				const logoColors = [
+					'color: #ff6b6b; font-family: monospace; font-size: 12px;',
+					'color: #4ecdc4; font-family: monospace; font-size: 12px;',
+					'color: #45b7d1; font-family: monospace; font-size: 12px;',
+					'color: #f9ca24; font-family: monospace; font-size: 12px;',
+					'color: #ff9ff3; font-family: monospace; font-size: 12px;',
+					'color: #6c5ce7; font-family: monospace; font-size: 12px;'
+				];
+
+				if (isChinese) {
+					// 中文版本
+					console.log(
+						'%c🚀 欢迎来到 Z.ai 🚀',
+						'color: #00d4ff; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #00d4ff;'
+					);
+					logoLines.forEach((line, index) => console.log(line, logoColors[index]));
+					console.log('');
+					console.log(
+						'%c✨ 基于开源GLM模型的智能AI助手',
+						'color: #a29bfe; font-size: 14px; font-weight: bold;'
+					);
+					console.log('%c🧠 支持文本生成、推理和深度研究', 'color: #fd79a8; font-size: 12px;');
+					console.log('%c🌍 为中英文用户量身定制', 'color: #00b894; font-size: 12px;');
+					console.log('%c💡 免费开源的ChatGPT替代方案', 'color: #fdcb6e; font-size: 12px;');
+					console.log('');
+					console.log('%c---', 'color: #ddd;');
+					console.log(
+						'%c由 ❤️ 和大量 ☕ 驱动',
+						'color: #e84393; font-size: 11px; font-style: italic;'
+					);
+					console.log('');
+					console.log(
+						'%c🚀 加入我们！我们正在招聘优秀人才！',
+						'color: #00b894; font-size: 13px; font-weight: bold;'
+					);
+					console.log(
+						'%c💼 查看职位: https://zhipu-ai.jobs.feishu.cn/s/stmyTm5lxaU',
+						'color: #0984e3; font-size: 12px; text-decoration: underline;'
+					);
+				} else {
+					// 英文版本
+					console.log(
+						'%c🚀 Welcome to Z.ai 🚀',
+						'color: #00d4ff; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #00d4ff;'
+					);
+					logoLines.forEach((line, index) => console.log(line, logoColors[index]));
+					console.log('');
+					console.log(
+						'%c✨ Advanced AI assistant powered by open-source GLM models',
+						'color: #a29bfe; font-size: 14px; font-weight: bold;'
+					);
+					console.log(
+						'%c🧠 Supports text generation, reasoning, and deep research',
+						'color: #fd79a8; font-size: 12px;'
+					);
+					console.log(
+						'%c🌍 Tailored for both English and Chinese users',
+						'color: #00b894; font-size: 12px;'
+					);
+					console.log(
+						'%c💡 Free and open-source ChatGPT alternative',
+						'color: #fdcb6e; font-size: 12px;'
+					);
+					console.log('');
+					console.log('%c---', 'color: #ddd;');
+					console.log(
+						'%cPowered by ❤️ and lots of ☕',
+						'color: #e84393; font-size: 11px; font-style: italic;'
+					);
+					console.log('');
+					console.log(
+						'%c🚀 Join us! We are hiring talented people!',
+						'color: #00b894; font-size: 13px; font-weight: bold;'
+					);
+					console.log(
+						'%c💼 View jobs: https://zhipu-ai.jobs.feishu.cn/s/stmyTm5lxaU',
+						'color: #0984e3; font-size: 12px; text-decoration: underline;'
+					);
+				}
+			})();
+		</script>
+
+		<script type="module" crossorigin="" src="https://z-cdn.chatglm.cn/z-ai/frontend/prod-fe-1.1.71/assets/index-C-LajDpZ.js"></script>
+		<link rel="stylesheet" crossorigin="" href="https://z-cdn.chatglm.cn/z-ai/frontend/prod-fe-1.1.71/assets/index-DU3xG9R2.css">
+	<title>Z.AI Share</title><meta name="description" content="Amazing content sharing from Z.AI"><meta property="og:type" content="website"><meta property="og:site_name" content="Z.AI"><meta property="og:title" content="Z.AI Share"><meta property="og:description" content="Amazing content sharing from Z.AI"><meta property="og:image" content="https://z-cdn.chatglm.cn/z-ai/static/share-logo.png"><meta property="og:image:alt" content="Z.AI Share"><meta property="og:image:width" content="400"><meta property="og:image:height" content="400"><meta property="og:image:type" content="image/png"><meta property="og:url" content="http://chat.z.ai/space/a1cry5nczm41-art"><meta property="article:author" content="Z.AI"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Z.AI Share"><meta name="twitter:description" content="Amazing content sharing from Z.AI"><meta name="twitter:image" content="https://z-cdn.chatglm.cn/z-ai/static/share-logo.png"><meta name="twitter:image:alt" content="Z.AI Share"><meta name="robots" content="index,follow"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="application-name" content="Z.AI"><meta name="theme-color" content="#1976d2"><meta name="msapplication-TileColor" content="#1976d2"><link rel="canonical" href="http://chat.z.ai/space/a1cry5nczm41-art"><script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+<script>
+(function() {
+  var frontendCallId = Math.random().toString(36).substring(2, 8);
+  console.log('[WeChat-Frontend-' + frontendCallId + '] ===== 开始前端微信JS-SDK初始化 =====');
+  console.log('[WeChat-Frontend-' + frontendCallId + '] 当前页面URL:', window.location.href);
+  console.log('[WeChat-Frontend-' + frontendCallId + '] 当前页面URL (去掉#):', window.location.href.split('#')[0]);
+  console.log('[WeChat-Frontend-' + frontendCallId + '] 签名配置:', {
+    debug: false,
+    appId: 'wxa5796e47c57570b1',
+    timestamp: 1783521415,
+    nonceStr: 'A3gPtRyYzqbJlYkL',
+    signature: 'ca1c09b8fe3b3f2f4690a50d56eb4f11e95a124a',
+    jsApiList: ["updateAppMessageShareData","updateTimelineShareData","onMenuShareAppMessage","onMenuShareTimeline"]
+  });
+
+  // 微信 JS-SDK 配置
+  wx.config({
+    debug: false, // 根据环境变量设置debug模式
+    appId: 'wxa5796e47c57570b1', // 公众号的唯一标识
+    timestamp: 1783521415, // 生成签名的时间戳
+    nonceStr: 'A3gPtRyYzqbJlYkL', // 生成签名的随机串
+    signature: 'ca1c09b8fe3b3f2f4690a50d56eb4f11e95a124a', // 签名
+    jsApiList: ["updateAppMessageShareData","updateTimelineShareData","onMenuShareAppMessage","onMenuShareTimeline"] // 需要使用的JS接口列表
+  });
+
+  console.log('[WeChat-Frontend-' + frontendCallId + '] wx.config() 调用完成');
+
+  // 微信 JS-SDK 就绪回调
+  wx.ready(function () {
+    console.log('[WeChat-Frontend-' + frontendCallId + '] WeChat JS-SDK ready - 微信JS-SDK就绪!');
+
+    // 分享给朋友的配置
+    console.log('[WeChat-Frontend-' + frontendCallId + '] 开始配置分享给朋友...');
+    wx.updateAppMessageShareData({
+      title: 'Z.AI Share',
+      desc: 'Amazing content sharing from Z.AI',
+      link: 'http://chat.z.ai/space/a1cry5nczm41-art',
+      imgUrl: 'https://z-cdn.chatglm.cn/z-ai/static/share-logo.png',
+      success: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 分享给朋友成功');
+      },
+      cancel: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 分享给朋友取消');
+      }
+    });
+
+    // 分享到朋友圈的配置
+    console.log('[WeChat-Frontend-' + frontendCallId + '] 开始配置分享到朋友圈...');
+    wx.updateTimelineShareData({
+      title: 'Z.AI Share',
+      link: 'http://chat.z.ai/space/a1cry5nczm41-art',
+      imgUrl: 'https://z-cdn.chatglm.cn/z-ai/static/share-logo.png',
+      success: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 分享到朋友圈成功');
+      },
+      cancel: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 分享到朋友圈取消');
+      }
+    });
+
+    // 兼容旧版本微信客户端
+    console.log('[WeChat-Frontend-' + frontendCallId + '] 开始配置兼容旧版本分享...');
+    wx.onMenuShareAppMessage({
+      title: 'Z.AI Share',
+      desc: 'Amazing content sharing from Z.AI',
+      link: 'http://chat.z.ai/space/a1cry5nczm41-art',
+      imgUrl: 'https://z-cdn.chatglm.cn/z-ai/static/share-logo.png',
+      success: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 兼容版分享给朋友成功');
+      },
+      cancel: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 兼容版分享给朋友取消');
+      }
+    });
+
+    wx.onMenuShareTimeline({
+      title: 'Z.AI Share',
+      link: 'http://chat.z.ai/space/a1cry5nczm41-art',
+      imgUrl: 'https://z-cdn.chatglm.cn/z-ai/static/share-logo.png',
+      success: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 兼容版分享到朋友圈成功');
+      },
+      cancel: function () {
+        console.log('[WeChat-Frontend-' + frontendCallId + '] 兼容版分享到朋友圈取消');
+      }
+    });
+
+    console.log('[WeChat-Frontend-' + frontendCallId + '] 所有分享配置完成');
+  });
+
+  // 微信 JS-SDK 错误回调
+  wx.error(function(res){
+    console.error('[WeChat-Frontend-' + frontendCallId + '] 微信JS-SDK错误:', res);
+    console.error('[WeChat-Frontend-' + frontendCallId + '] 错误详情:', JSON.stringify(res, null, 2));
+    // 可以在这里处理签名验证失败等错误
+  });
+
+  console.log('[WeChat-Frontend-' + frontendCallId + '] ===== 微信JS-SDK初始化完成 =====');
+})();
+</script></head>
+
+	<body>
+		<script>
+			const env = location.hostname === 'chat.z.ai' ? 'prod' : 'pre';
+			!(function (c, b, d, a) {
+				c[a] || (c[a] = {});
+				c[a] = {
+					pid: 'j2c03hoppk@9a8be198b65ba4b',
+					endpoint: 'https://j2c03hoppk-default-cn.rum.aliyuncs.com',
+					// 设置环境信息，参考值：'prod' | 'gray' | 'pre' | 'daily' | 'local'
+					env: env,
+					// 设置路由模式， 参考值：'history' | 'hash'
+					spaMode: 'history',
+					collectors: {
+						// 页面性能指标监听开关，默认开启
+						perf: true,
+						// WebVitals指标监听开关，默认开启
+						webVitals: false,
+						// Ajax监听开关，默认开启
+						api: true,
+						// 静态资源开关，默认开启
+						staticResource: true,
+						// JS错误监听开关，默认开启
+						jsError: true,
+						// 控制台错误监听开关，默认开启
+						consoleError: false,
+						// 用户行为监听开关，默认开启
+						action: true
+					},
+					// 链路追踪配置开关，默认关闭
+					tracing: false,
+					parseViewName(url) {
+						const pathname = new URL(url).pathname;
+						if (!pathname) {
+							return '/';
+						}
+						return pathname.replace(/(.*)\/[a-f0-9-]+$/g, '$1');
+					},
+					evaluateApi(options, response) {
+						const traceId = response?.headers?.get?.('X-Trace-Id') || 'unknown';
+
+						return {
+							name: options.url.replace(/\/[a-f0-9-]{36}/g, '/**'),
+							properties: {
+								traceId
+							}
+						};
+					}
+				};
+				with (b)
+					with (body)
+						with (insertBefore(createElement('script'), firstChild))
+							setAttribute('crossorigin', '', (src = d));
+			})(window, document, 'https://sdk.rum.aliyuncs.com/v2/browser-sdk.js', '__rum');
+		</script>
+		<div id="app" style="display: contents"></div>
+
+		<script>
+			var token = localStorage.getItem('token');
+			var base = window.WEBUI_BASE_URL || '';
+			var lang = localStorage.locale ?? (navigator.language.includes('zh') ? 'zh-CN' : 'en-US');
+			var config = {
+				credentials: 'include',
+				headers: {
+					Accept: 'application/json',
+					'Content-Type': 'application/json',
+					...(token ? { Authorization: `Bearer ${token}` } : {}),
+					'Accept-Language': lang
+				}
+			};
+
+			var sessionFetch = fetch(`${base}/api/v1/auths/`, config).then(async (res) => {
+				if (!res.ok) throw await res.json();
+				return res.json();
+			});
+
+			window.GLOBAL_FETCHES = {
+				session: sessionFetch,
+				config: fetch(`${base}/api/config`, config).then(async (res) => {
+					if (!res.ok) throw await res.json();
+					return res.json();
+				}),
+				// token 存在时与其他请求并行；不存在时需等 session 之后再请求 models
+				// 至少要 cookie 里有 token 才能正常请求 models
+				models: token
+					? fetch(`${base}/api/models`, config)
+					: sessionFetch.then(() => fetch(`${base}/api/models`, config)),
+				settings:
+					token &&
+					fetch(`${base}/api/v1/users/user/settings`, config).then(async (res) => {
+						if (!res.ok) throw await res.json();
+						return res.json();
+					})
+			};
+		</script>
+		<script async="" src="//o.alicdn.com/frontend-lib/common-lib/jquery.min.js"></script>
+	
+
+
+<style type="text/css" nonce="">
+	@keyframes pulse {
+		50% {
+			opacity: 0.65;
+		}
+	}
+
+	.animate-pulse-fast {
+		animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+	}
+</style>
+</body></html>
