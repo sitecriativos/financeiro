@@ -1,438 +1,1117 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Ganhos - Motorista</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>DriverCtrl — Controle Financeiro de App</title>
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+    <script src="https://cdn.tailwindcss.com"></script>
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-        header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .grid {
-                grid-template-columns: 1fr;
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        base: {
+                            950: '#07090d', 900: '#0b0d13', 800: '#10131b',
+                            700: '#151923', 600: '#1b2030', 500: '#242a3c',
+                            400: '#333a52', 300: '#6c7396', 200: '#9aa0be', 100: '#e0e3ef',
+                        },
+                        blue: { DEFAULT: '#4a8eff', dim: '#2c5ec7' },
+                        green: { DEFAULT: '#00d68f', dim: '#009e6a' },
+                        red: { DEFAULT: '#ff4757', dim: '#c72235' },
+                        yellow: { DEFAULT: '#ffb830' },
+                    },
+                    fontFamily: { space: ['"Space Grotesk"', 'sans-serif'] },
+                }
             }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #07090d;
+            color: #e0e3ef;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed; top: -40%; left: -20%;
+            width: 80vw; height: 80vw;
+            background: radial-gradient(circle, rgba(74,142,255,0.04) 0%, transparent 65%);
+            pointer-events: none; z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed; bottom: -30%; right: -15%;
+            width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(0,214,143,0.03) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #242a3c; border-radius: 4px; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes countPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes borderFlash {
+            0%, 100% { border-color: rgba(74,142,255,0.25); }
+            50% { border-color: rgba(74,142,255,0.6); }
+        }
+
+        .anim-slide-up { animation: slideUp 0.5s ease-out both; }
+        .anim-slide-down { animation: slideDown 0.4s ease-out both; }
+        .anim-fade-in { animation: fadeIn 0.4s ease-out both; }
+        .anim-pop-in { animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+        .anim-count-pulse { animation: countPulse 0.3s ease-out; }
+        .float-icon { animation: floatIcon 3s ease-in-out infinite; }
+        .delay-1 { animation-delay: 0.06s; }
+        .delay-2 { animation-delay: 0.12s; }
+        .delay-3 { animation-delay: 0.18s; }
+        .delay-4 { animation-delay: 0.24s; }
+        .delay-5 { animation-delay: 0.30s; }
+        .delay-6 { animation-delay: 0.36s; }
+        .delay-7 { animation-delay: 0.42s; }
+
+        .btn-register {
+            background: linear-gradient(135deg, #4a8eff 0%, #3570d4 100%);
+            background-size: 200% 200%;
+            transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .btn-register::after {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            animation: shimmer 3s infinite;
+        }
+        .btn-register:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(74,142,255,0.25); }
+        .btn-register:active { transform: translateY(0) scale(0.98); }
+        .btn-register:focus-visible { outline: 2px solid #4a8eff; outline-offset: 2px; }
+        .btn-register.sucesso-flash {
+            background: linear-gradient(135deg, #00d68f 0%, #009e6a 100%) !important;
+            animation: borderFlash 0.6s ease;
         }
 
         .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: #10131b; border: 1px solid #1b2030;
+            border-radius: 16px; transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover { border-color: #242a3c; }
+        .input-field {
+            background: #0b0d13; border: 1.5px solid #1b2030;
+            border-radius: 12px; color: #e0e3ef;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .input-field:focus {
+            outline: none; border-color: #4a8eff;
+            box-shadow: 0 0 0 3px rgba(74,142,255,0.1);
+        }
+        .input-field::placeholder { color: #4a506a; }
+        .kpi-card { transition: all 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .glow-blue { box-shadow: 0 0 24px rgba(74,142,255,0.1), 0 0 64px rgba(74,142,255,0.04); border-color: rgba(74,142,255,0.25) !important; }
+        .glow-green { box-shadow: 0 0 24px rgba(0,214,143,0.1), 0 0 64px rgba(0,214,143,0.04); border-color: rgba(0,214,143,0.25) !important; }
+        .glow-red { box-shadow: 0 0 24px rgba(255,71,87,0.1), 0 0 64px rgba(255,71,87,0.04); border-color: rgba(255,71,87,0.25) !important; }
+
+        .toast { animation: slideDown 0.35s ease-out both; }
+        .toast.hiding { animation: fadeOut 0.3s ease-in both; }
+
+        /* Feedback inline do último registro */
+        .last-reg {
+            background: linear-gradient(135deg, rgba(74,142,255,0.06) 0%, rgba(0,214,143,0.04) 100%);
+            border: 1px solid rgba(74,142,255,0.15);
+            animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
         }
 
-        .card h2 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 1.5em;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
+        .modal-overlay {
+            background: rgba(7,9,13,0.8);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
+        .bar-chart-bar {
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+            border-radius: 4px 4px 0 0; min-height: 3px;
+        }
+        .history-row { transition: background 0.2s ease; }
+        .history-row:hover { background: rgba(74,142,255,0.03); }
+        .btn-delete { transition: all 0.2s ease; }
+        .btn-delete:hover { background: rgba(255,71,87,0.12); color: #ff4757; }
 
-        .form-group {
-            margin-bottom: 15px;
+        /* Badge de incremento */
+        .badge-add {
+            display: inline-flex; align-items: center; gap: 2px;
+            font-size: 10px; font-weight: 600; padding: 1px 5px;
+            border-radius: 6px; line-height: 1.4;
         }
+        .badge-add.positive { background: rgba(0,214,143,0.1); color: #00d68f; }
+        .badge-add.negative { background: rgba(255,71,87,0.1); color: #ff4757; }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: 500;
+        @media (max-width: 400px) { .bar-label { font-size: 8px !important; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
-
-        .form-group input {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 10px;
-            transition: transform 0.2s;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: #f44336;
-        }
-
-        .resultados {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .resultado-item {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .resultado-item h3 {
-            font-size: 0.9em;
-            opacity: 0.9;
-            margin-bottom: 10px;
-        }
-
-        .resultado-item .valor {
-            font-size: 1.8em;
-            font-weight: bold;
-        }
-
-        .resultado-item.destaque {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        }
-
-        .resultado-item.alerta {
-            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
-        }
-
-        .alerta-box {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 5px;
-        }
-
-        .alerta-box h4 {
-            color: #856404;
-            margin-bottom: 10px;
-        }
-
-        .alerta-box p {
-            color: #856404;
-            line-height: 1.6;
-        }
+        .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>🚗 Controle de Ganhos</h1>
-            <p>Gerencie seus custos e lucros como motorista</p>
-        </header>
+<body class="font-space">
 
-        <div class="grid">
-            <div class="card">
-                <h2>📊 Dados de Trabalho</h2>
-                <div class="form-group">
-                    <label>KM Mensal Médio</label>
-                    <input type="number" id="kmMensal" step="0.01" value="3322.40">
-                </div>
-                <div class="form-group">
-                    <label>Ganho por KM (R$)</label>
-                    <input type="number" id="ganhoPorKm" step="0.01" value="1.80">
-                </div>
-                <div class="form-group">
-                    <label>Dias Trabalhados por Semana</label>
-                    <input type="number" id="diasSemana" step="1" value="6">
-                </div>
-                <div class="form-group">
-                    <label>Horas Trabalhadas por Dia</label>
-                    <input type="number" id="horasDia" step="0.5" value="8">
-                </div>
-            </div>
+    <!-- Toasts -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-md" aria-live="polite"></div>
 
-            <div class="card">
-                <h2>💰 Custos Fixos Mensais</h2>
-                <div class="form-group">
-                    <label>Carro (Parcela/Manutenção)</label>
-                    <input type="number" id="custoCarro" step="0.01" value="760">
-                </div>
-                <div class="form-group">
-                    <label>Conta 1</label>
-                    <input type="number" id="conta1" step="0.01" value="980">
-                </div>
-                <div class="form-group">
-                    <label>Conta 2</label>
-                    <input type="number" id="conta2" step="0.01" value="550">
-                </div>
-                <div class="form-group">
-                    <label>Conta 3</label>
-                    <input type="number" id="conta3" step="0.01" value="700">
-                </div>
-                <div class="form-group">
-                    <label>Óleo/Manutenção</label>
-                    <input type="number" id="oleo" step="0.01" value="270">
-                </div>
-                <div class="form-group">
-                    <label>Reserva Financeira</label>
-                    <input type="number" id="reserva" step="0.01" value="500">
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>⛽ Combustível</h2>
-                <div class="form-group">
-                    <label>Preço da Gasolina (R$/L)</label>
-                    <input type="number" id="precoGasolina" step="0.01" value="5.80">
-                </div>
-                <div class="form-group">
-                    <label>Consumo (KM/L)</label>
-                    <input type="number" id="consumo" step="0.1" value="9.5">
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>⚙️ Ações</h2>
-                <button class="btn" onclick="calcular()">Calcular Resultados</button>
-                <button class="btn btn-secondary" onclick="limparDados()">Limpar Dados Salvos</button>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>📈 Resultados</h2>
-            <div class="resultados" id="resultados">
-                <div class="resultado-item">
-                    <h3>Custo Fixo Mensal</h3>
-                    <div class="valor" id="custoFixoMensal">R$ 0,00</div>
-                </div>
-                <div class="resultado-item">
-                    <h3>Custo Fixo por KM</h3>
-                    <div class="valor" id="custoFixoPorKm">R$ 0,00</div>
-                </div>
-                <div class="resultado-item">
-                    <h3>Custo Total por KM</h3>
-                    <div class="valor" id="custoTotalPorKm">R$ 0,00</div>
-                </div>
-                <div class="resultado-item destaque">
-                    <h3>Lucro por KM</h3>
-                    <div class="valor" id="lucroPorKm">R$ 0,00</div>
-                </div>
-                <div class="resultado-item">
-                    <h3>Custo Fixo por Hora</h3>
-                    <div class="valor" id="custoFixoPorHora">R$ 0,00</div>
-                </div>
-                <div class="resultado-item">
-                    <h3>Custo Total por Hora</h3>
-                    <div class="valor" id="custoTotalPorHora">R$ 0,00</div>
-                </div>
-                <div class="resultado-item">
-                    <h3>Faturamento Mensal</h3>
-                    <div class="valor" id="faturamentoMensal">R$ 0,00</div>
-                </div>
-                <div class="resultado-item destaque">
-                    <h3>Lucro Mensal</h3>
-                    <div class="valor" id="lucroMensal">R$ 0,00</div>
-                </div>
-            </div>
-
-            <div class="alerta-box" id="alerta" style="display: none;">
-                <h4>⚠️ Atenção</h4>
-                <p id="alertaTexto"></p>
+    <!-- Modal de Confirmação -->
+    <div id="confirmModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" id="modalOverlay"></div>
+        <div class="relative bg-base-800 border border-base-500 rounded-2xl p-6 max-w-sm w-full anim-slide-up shadow-2xl">
+            <h3 class="text-lg font-semibold text-base-100 mb-2">Excluir Registro</h3>
+            <p class="text-base-300 text-sm mb-6" id="modalMessage"></p>
+            <div class="flex gap-3">
+                <button id="modalCancel" class="flex-1 py-2.5 rounded-xl bg-base-600 text-base-200 font-medium text-sm hover:bg-base-500 transition-colors">Cancelar</button>
+                <button id="modalConfirm" class="flex-1 py-2.5 rounded-xl bg-red text-white font-medium text-sm hover:bg-red-dim transition-colors">Excluir</button>
             </div>
         </div>
     </div>
 
+    <!-- Modal de Custos Fixos -->
+    <div id="costsModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" id="costsOverlay"></div>
+        <div class="relative bg-base-800 border border-base-500 rounded-2xl p-6 max-w-sm w-full anim-slide-up shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-semibold text-base-100">Custos Fixos Mensais</h3>
+                <button id="costsClose" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-base-600 text-base-300 transition-colors" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <ul class="space-y-3 text-sm">
+                <li class="flex justify-between"><span class="text-base-300">Parcela do Carro</span><span class="text-base-100 font-medium">R$ 760,00</span></li>
+                <li class="flex justify-between"><span class="text-base-300">Conta Operacional 1</span><span class="text-base-100 font-medium">R$ 980,00</span></li>
+                <li class="flex justify-between"><span class="text-base-300">Conta Estrutural 2</span><span class="text-base-100 font-medium">R$ 550,00</span></li>
+                <li class="flex justify-between"><span class="text-base-300">Conta Estrutural 3</span><span class="text-base-100 font-medium">R$ 700,00</span></li>
+                <li class="flex justify-between"><span class="text-base-300">Troca de Oleo Proporcional</span><span class="text-base-100 font-medium">R$ 270,00</span></li>
+                <li class="flex justify-between"><span class="text-base-300">Reserva Financeira Mensal</span><span class="text-base-100 font-medium">R$ 500,00</span></li>
+            </ul>
+            <div class="mt-5 pt-4 border-t border-base-500 flex justify-between items-center">
+                <span class="text-base-200 font-semibold">Total Mensal</span>
+                <span class="text-blue font-bold text-lg">R$ 3.760,00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="relative z-10 max-w-lg mx-auto px-4 pt-6 pb-8 safe-bottom">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8 anim-slide-up">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue/10 border border-blue/20 flex items-center justify-center">
+                    <i class="fa-solid fa-gauge-high text-blue text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-base-100">DriverCtrl</h1>
+                    <p class="text-xs text-base-300 -mt-0.5">Controle financeiro de app</p>
+                </div>
+            </div>
+            <button id="btnVerCustos" class="w-9 h-9 rounded-xl bg-base-700 border border-base-500 flex items-center justify-center text-base-300 hover:text-blue hover:border-blue/30 transition-all text-sm" aria-label="Ver custos fixos" title="Custos fixos mensais">
+                <i class="fa-solid fa-receipt"></i>
+            </button>
+        </header>
+
+        <!-- Formulário -->
+        <section class="card p-5 mb-5 anim-slide-up delay-1" aria-label="Registro diario">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-semibold text-base-200 uppercase tracking-wider">
+                    <i class="fa-solid fa-pen-to-square mr-1.5 text-blue text-xs"></i>Registrar Dia
+                </h2>
+                <input type="date" id="inputData" class="bg-base-900 border border-base-500 rounded-lg px-2.5 py-1 text-xs text-base-200 focus:outline-none focus:border-blue/50 transition-colors" aria-label="Data do registro">
+            </div>
+            <form id="formRegistro" novalidate autocomplete="off">
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label for="inputKmInicial" class="block text-xs text-base-300 mb-1.5 font-medium">KM Inicial</label>
+                        <input type="number" id="inputKmInicial" inputmode="numeric" step="1" placeholder="Ex: 45200" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
+                        <p class="text-red text-[10px] mt-1 hidden" id="erroKmInicial"></p>
+                    </div>
+                    <div>
+                        <label for="inputKmFinal" class="block text-xs text-base-300 mb-1.5 font-medium">KM Final</label>
+                        <input type="number" id="inputKmFinal" inputmode="numeric" step="1" placeholder="Ex: 45450" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
+                        <p class="text-red text-[10px] mt-1 hidden" id="erroKmFinal"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div>
+                        <label for="inputFaturamento" class="block text-xs text-base-300 mb-1.5 font-medium">Faturamento (R$)</label>
+                        <input type="number" id="inputFaturamento" inputmode="decimal" step="0.01" placeholder="Ex: 420.00" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
+                        <p class="text-red text-[10px] mt-1 hidden" id="erroFaturamento"></p>
+                    </div>
+                    <div>
+                        <label for="inputGasolina" class="block text-xs text-base-300 mb-1.5 font-medium">Gasolina (R$/L)</label>
+                        <input type="number" id="inputGasolina" inputmode="decimal" step="0.01" placeholder="Ex: 5.89" class="input-field w-full px-3.5 py-3 text-sm font-medium" required>
+                        <p class="text-red text-[10px] mt-1 hidden" id="erroGasolina"></p>
+                    </div>
+                </div>
+                <button type="submit" id="btnRegistrar" class="btn-register w-full py-3.5 rounded-xl text-white font-semibold text-sm tracking-wide">
+                    <i class="fa-solid fa-plus mr-2"></i>Registrar Dia
+                </button>
+            </form>
+        </section>
+
+        <!-- Feedback do último registro adicionado -->
+        <section id="feedbackUltimo" class="hidden last-reg rounded-2xl p-4 mb-5" aria-label="Ultimo registro adicionado">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-6 h-6 rounded-full bg-green/15 flex items-center justify-center">
+                    <i class="fa-solid fa-check text-green text-[10px]"></i>
+                </div>
+                <p class="text-xs font-semibold text-base-200 uppercase tracking-wider">Ultimo Registro Salvo</p>
+                <span class="ml-auto text-[10px] text-base-400" id="feedbackData"></span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <div>
+                    <p class="text-[10px] text-base-400">KM</p>
+                    <p class="text-sm font-bold text-base-100" id="fbKm">0</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-base-400">Fatur.</p>
+                    <p class="text-sm font-bold text-base-100" id="fbFat">R$ 0</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-base-400">Custo</p>
+                    <p class="text-sm font-bold text-red/80" id="fbCusto">R$ 0</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-base-400">Lucro</p>
+                    <p class="text-sm font-bold" id="fbLucro">R$ 0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section id="dashboardSection" class="hidden" aria-label="Painel de indicadores">
+            <!-- Resumo rápido -->
+            <div id="resumoRapido" class="flex items-center justify-center gap-2 mb-5 anim-slide-up delay-2">
+                <span class="text-xs text-base-300" id="resumoTexto"></span>
+            </div>
+
+            <!-- Mini gráfico -->
+            <div id="chartContainer" class="card p-4 mb-4 anim-slide-up delay-2">
+                <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-3">
+                    <i class="fa-solid fa-chart-bar mr-1 text-blue/60"></i>Lucro por Dia (ultimos 12)
+                </p>
+                <div id="barChart" class="flex items-end gap-[3px] sm:gap-1.5 h-20 sm:h-24 px-1"></div>
+            </div>
+
+            <!-- Grid de KPIs -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <!-- KM Rodado Acumulado -->
+                <div class="card kpi-card p-4 anim-slide-up delay-2">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-road mr-1 text-blue/50"></i>KM Acumulado
+                    </p>
+                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiKmRodado">0</p>
+                    <div class="flex items-center justify-between mt-1">
+                        <p class="text-[10px] text-base-400" id="kpiKmMedia">0 km/dia</p>
+                        <span class="badge-add positive hidden" id="badgeKm"></span>
+                    </div>
+                </div>
+
+                <!-- Ganho por KM Acumulado -->
+                <div class="card kpi-card p-4 anim-slide-up delay-3" id="cardGanhoKm">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-coins mr-1 text-yellow/60"></i>Ganho/KM
+                    </p>
+                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiGanhoKm">R$ 0,00</p>
+                    <div class="flex items-center justify-between mt-1">
+                        <p class="text-[10px]" id="kpiGanhoKmMeta">Meta: R$ 1,80</p>
+                    </div>
+                </div>
+
+                <!-- CET por KM -->
+                <div class="card kpi-card p-4 anim-slide-up delay-3">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-calculator mr-1 text-red/50"></i>CET/KM
+                    </p>
+                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiCetKm">R$ 0,00</p>
+                    <p class="text-[10px] text-base-400 mt-1">Custo efetivo total</p>
+                </div>
+
+                <!-- Lucro por KM -->
+                <div class="card kpi-card p-4 anim-slide-up delay-4" id="cardLucroKm">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-arrow-trend-up mr-1 text-green/50"></i>Lucro/KM
+                    </p>
+                    <p class="text-xl sm:text-2xl font-bold" id="kpiLucroKm">R$ 0,00</p>
+                    <p class="text-[10px] text-base-400 mt-1">Liquido por quilometro</p>
+                </div>
+
+                <!-- Custo por Hora -->
+                <div class="card kpi-card p-4 anim-slide-up delay-4">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-clock mr-1 text-base-400"></i>Custo/Hora
+                    </p>
+                    <p class="text-xl sm:text-2xl font-bold text-base-100" id="kpiCustoHora">R$ 0,00</p>
+                    <p class="text-[10px] text-base-400 mt-1" id="kpiHorasInfo">0h trabalhadas</p>
+                </div>
+
+                <!-- Alerta Operacional -->
+                <div class="card kpi-card p-4 anim-slide-up delay-5" id="cardAlerta">
+                    <p class="text-[11px] text-base-300 font-medium uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Alerta
+                    </p>
+                    <p class="text-sm font-bold" id="kpiAlertaTexto">--</p>
+                    <p class="text-[10px] mt-1" id="kpiAlertaSubtexto">Nenhum dado</p>
+                </div>
+            </div>
+
+            <!-- Resultado Geral Acumulado -->
+            <div class="card p-5 mb-6 anim-slide-up delay-6" id="cardResultadoGeral">
+                <div class="flex items-center justify-between mb-1">
+                    <p class="text-xs text-base-300 font-medium uppercase tracking-wider">
+                        <i class="fa-solid fa-wallet mr-1.5"></i>Lucro Liquido Acumulado
+                    </p>
+                    <div id="resultadoTendencia" class="hidden items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full"></div>
+                </div>
+                <div class="flex items-end gap-3 mb-4">
+                    <p class="text-3xl sm:text-4xl font-bold tracking-tight" id="kpiLucroTotal">R$ 0,00</p>
+                    <span class="badge-add hidden text-xs mb-1" id="badgeLucroTotal"></span>
+                </div>
+
+                <!-- Detalhamento financeiro -->
+                <div class="grid grid-cols-3 gap-3 mb-4 py-3 border-y border-base-500/50">
+                    <div class="text-center">
+                        <p class="text-[10px] text-base-400 mb-0.5">Faturamento Total</p>
+                        <p class="text-sm font-bold text-base-100" id="detFatTotal">R$ 0</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-base-400 mb-0.5">Custos Totais</p>
+                        <p class="text-sm font-bold text-red/80" id="detCustoTotal">R$ 0</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-base-400 mb-0.5">Combustivel</p>
+                        <p class="text-sm font-bold text-yellow/80" id="detCombTotal">R$ 0</p>
+                    </div>
+                </div>
+
+                <!-- Barra de meta -->
+                <div class="mb-2">
+                    <div class="flex justify-between text-[10px] text-base-300 mb-1">
+                        <span>Progresso da meta (R$ 1,80/KM)</span>
+                        <span id="metaPercentual">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-base-600 rounded-full overflow-hidden">
+                        <div id="metaBarra" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background: #4a8eff;"></div>
+                    </div>
+                </div>
+                <p class="text-[10px] text-base-400" id="metaDescricao">Registre dias para acompanhar</p>
+            </div>
+        </section>
+
+        <!-- Empty State -->
+        <section id="emptyState" class="text-center py-16 anim-fade-in">
+            <div class="float-icon inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-base-700 border border-base-500 mb-5">
+                <i class="fa-solid fa-car text-3xl text-base-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-base-200 mb-2">Nenhum registro ainda</h3>
+            <p class="text-sm text-base-400 max-w-xs mx-auto">Preencha os dados do seu dia acima e clique em <strong class="text-base-200">Registrar Dia</strong>. Cada novo dia sera somado automaticamente ao total acumulado.</p>
+        </section>
+
+        <!-- Histórico -->
+        <section id="historicoSection" class="hidden" aria-label="Historico de registros">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-base-200 uppercase tracking-wider">
+                    <i class="fa-solid fa-clock-rotate-left mr-1.5 text-blue/60 text-xs"></i>Historico Completo
+                </h2>
+                <button id="btnLimparTudo" class="text-[11px] text-base-400 hover:text-red transition-colors font-medium px-2 py-1 rounded-lg hover:bg-red/5">
+                    Limpar tudo
+                </button>
+            </div>
+            <div id="historicoLista" class="space-y-2"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-[10px] text-base-400/50">
+            <p>DriverCtrl &mdash; Dados salvos localmente no seu navegador</p>
+        </footer>
+    </div>
+
     <script>
-        // Carregar dados salvos ao iniciar
-        window.onload = function() {
-            carregarDados();
-            calcular();
+    (function() {
+        'use strict';
+
+        // =====================================================
+        // CONSTANTES (CUSTOS FIXOS OCULTOS)
+        // =====================================================
+        const CUSTOS_FIXOS = [
+            { descricao: 'Parcela do Carro',           valor: 760.00 },
+            { descricao: 'Conta Operacional 1',        valor: 980.00 },
+            { descricao: 'Conta Estrutural 2',         valor: 550.00 },
+            { descricao: 'Conta Estrutural 3',         valor: 700.00 },
+            { descricao: 'Troca de Oleo Proporcional',  valor: 270.00 },
+            { descricao: 'Reserva Financeira Mensal',  valor: 500.00 },
+        ];
+        const CUSTOS_FIXOS_TOTAIS = 3760.00;
+
+        // Parâmetros operacionais
+        const CONSUMO_VEICULO = 9.5;
+        const KM_MENSAL       = 3322;
+        const HORAS_MENSAL    = 208.5;
+        const META_POR_KM     = 1.80;
+        const ALARME_POR_KM   = 1.75;
+
+        const STORAGE_KEY = 'driverctrl_registros';
+
+        // =====================================================
+        // ESTADO
+        // =====================================================
+        let registros = [];
+        let ultimoRegistroAdicionado = null; // Para mostrar badge de incremento
+        let modalCallback = null;
+
+        // =====================================================
+        // UTILITÁRIOS
+        // =====================================================
+        const $ = (sel) => document.querySelector(sel);
+        const fmtMoeda = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const fmtNum = (v, d = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+        const fmtData = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
+        const fmtDataFull = (iso) => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+        const hojeISO = () => {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
         };
 
-        function calcular() {
-            // Obter valores dos inputs
-            const kmMensal = parseFloat(document.getElementById('kmMensal').value) || 0;
-            const ganhoPorKm = parseFloat(document.getElementById('ganhoPorKm').value) || 0;
-            const diasSemana = parseFloat(document.getElementById('diasSemana').value) || 0;
-            const horasDia = parseFloat(document.getElementById('horasDia').value) || 0;
-            
-            const custoCarro = parseFloat(document.getElementById('custoCarro').value) || 0;
-            const conta1 = parseFloat(document.getElementById('conta1').value) || 0;
-            const conta2 = parseFloat(document.getElementById('conta2').value) || 0;
-            const conta3 = parseFloat(document.getElementById('conta3').value) || 0;
-            const oleo = parseFloat(document.getElementById('oleo').value) || 0;
-            const reserva = parseFloat(document.getElementById('reserva').value) || 0;
-            
-            const precoGasolina = parseFloat(document.getElementById('precoGasolina').value) || 0;
-            const consumo = parseFloat(document.getElementById('consumo').value) || 0;
+        // =====================================================
+        // CÁLCULOS — Retorna os dados calculados de UM dia
+        // =====================================================
+        function calcularDia(kmInicial, kmFinal, faturamentoBruto, precoGasolina) {
+            const kmRodado          = kmFinal - kmInicial;
+            const litrosConsumidos  = kmRodado / CONSUMO_VEICULO;
+            const custoGasolina     = litrosConsumidos * precoGasolina;
+            const rateioFixos       = (kmRodado / KM_MENSAL) * CUSTOS_FIXOS_TOTAIS;
+            const horasProporcionais = (kmRodado / KM_MENSAL) * HORAS_MENSAL;
+            const ganhoPorKm        = kmRodado > 0 ? faturamentoBruto / kmRodado : 0;
+            const cetPorKm          = kmRodado > 0 ? (custoGasolina + rateioFixos) / kmRodado : 0;
+            const lucroPorKm        = ganhoPorKm - cetPorKm;
+            const custoPorHora      = horasProporcionais > 0 ? (custoGasolina + rateioFixos) / horasProporcionais : 0;
+            const lucroLiquido      = faturamentoBruto - custoGasolina - rateioFixos;
 
-            // Calcular custo fixo mensal
-            const custoFixoMensal = custoCarro + conta1 + conta2 + conta3 + oleo + reserva;
-
-            // Calcular custo de combustível por km
-            const custoCombustivelPorKm = consumo > 0 ? precoGasolina / consumo : 0;
-
-            // Calcular horas trabalhadas no mês
-            const semanasNoMes = 4.345;
-            const horasTrabalhadasNoMes = diasSemana * horasDia * semanasNoMes;
-
-            // Calcular custos por km
-            const custoFixoPorKm = kmMensal > 0 ? custoFixoMensal / kmMensal : 0;
-            const custoTotalPorKm = custoCombustivelPorKm + custoFixoPorKm;
-            const lucroPorKm = ganhoPorKm - custoTotalPorKm;
-
-            // Calcular custos por hora
-            const custoFixoPorHora = horasTrabalhadasNoMes > 0 ? custoFixoMensal / horasTrabalhadasNoMes : 0;
-            const custoGasolinaMensalTotal = kmMensal * custoCombustivelPorKm;
-            const custoTotalMensal = custoFixoMensal + custoGasolinaMensalTotal;
-            const custoTotalPorHora = horasTrabalhadasNoMes > 0 ? custoTotalMensal / horasTrabalhadasNoMes : 0;
-
-            // Calcular faturamento e lucro
-            const faturamentoMensal = kmMensal * ganhoPorKm;
-            const lucroLiquidoMensal = faturamentoMensal - custoTotalMensal;
-
-            // Atualizar interface
-            document.getElementById('custoFixoMensal').textContent = formatarMoeda(custoFixoMensal);
-            document.getElementById('custoFixoPorKm').textContent = formatarMoeda(custoFixoPorKm);
-            document.getElementById('custoTotalPorKm').textContent = formatarMoeda(custoTotalPorKm);
-            document.getElementById('lucroPorKm').textContent = formatarMoeda(lucroPorKm);
-            document.getElementById('custoFixoPorHora').textContent = formatarMoeda(custoFixoPorHora);
-            document.getElementById('custoTotalPorHora').textContent = formatarMoeda(custoTotalPorHora);
-            document.getElementById('faturamentoMensal').textContent = formatarMoeda(faturamentoMensal);
-            document.getElementById('lucroMensal').textContent = formatarMoeda(lucroLiquidoMensal);
-
-            // Adicionar classes de destaque/alerta
-            const lucroPorKmElement = document.getElementById('lucroPorKm').parentElement;
-            const lucroMensalElement = document.getElementById('lucroMensal').parentElement;
-            
-            lucroPorKmElement.className = 'resultado-item ' + (lucroPorKm < 0.50 ? 'alerta' : 'destaque');
-            lucroMensalElement.className = 'resultado-item ' + (lucroLiquidoMensal < 500 ? 'alerta' : 'destaque');
-
-            // Mostrar alerta se necessário
-            const alertaBox = document.getElementById('alerta');
-            const alertaTexto = document.getElementById('alertaTexto');
-            
-            if (lucroPorKm < 0.50 || lucroLiquidoMensal < 500) {
-                alertaBox.style.display = 'block';
-                let mensagem = '';
-                
-                if (lucroPorKm < 0.50) {
-                    mensagem += `Seu lucro por KM é muito baixo (R$ ${lucroPorKm.toFixed(2)}). `;
-                }
-                
-                if (lucroLiquidoMensal < 500) {
-                    mensagem += `Seu lucro mensal está muito apertado (R$ ${lucroLiquidoMensal.toFixed(2)}). `;
-                }
-                
-                mensagem += 'Considere ajustar seus ganhos ou reduzir custos.';
-                alertaTexto.textContent = mensagem;
-            } else {
-                alertaBox.style.display = 'none';
-            }
-
-            // Salvar dados
-            salvarDados();
-        }
-
-        function formatarMoeda(valor) {
-            return 'R$ ' + valor.toFixed(2).replace('.', ',');
-        }
-
-        function salvarDados() {
-            const dados = {
-                kmMensal: document.getElementById('kmMensal').value,
-                ganhoPorKm: document.getElementById('ganhoPorKm').value,
-                diasSemana: document.getElementById('diasSemana').value,
-                horasDia: document.getElementById('horasDia').value,
-                custoCarro: document.getElementById('custoCarro').value,
-                conta1: document.getElementById('conta1').value,
-                conta2: document.getElementById('conta2').value,
-                conta3: document.getElementById('conta3').value,
-                oleo: document.getElementById('oleo').value,
-                reserva: document.getElementById('reserva').value,
-                precoGasolina: document.getElementById('precoGasolina').value,
-                consumo: document.getElementById('consumo').value
+            return {
+                kmRodado, litrosConsumidos, custoGasolina, rateioFixos,
+                horasProporcionais, ganhoPorKm, cetPorKm, lucroPorKm,
+                custoPorHora, lucroLiquido
             };
-            
-            localStorage.setItem('controleGanhos', JSON.stringify(dados));
         }
 
-        function carregarDados() {
-            const dadosSalvos = localStorage.getItem('controleGanhos');
-            
-            if (dadosSalvos) {
-                const dados = JSON.parse(dadosSalvos);
-                
-                document.getElementById('kmMensal').value = dados.kmMensal || '';
-                document.getElementById('ganhoPorKm').value = dados.ganhoPorKm || '';
-                document.getElementById('diasSemana').value = dados.diasSemana || '';
-                document.getElementById('horasDia').value = dados.horasDia || '';
-                document.getElementById('custoCarro').value = dados.custoCarro || '';
-                document.getElementById('conta1').value = dados.conta1 || '';
-                document.getElementById('conta2').value = dados.conta2 || '';
-                document.getElementById('conta3').value = dados.conta3 || '';
-                document.getElementById('oleo').value = dados.oleo || '';
-                document.getElementById('reserva').value = dados.reserva || '';
-                document.getElementById('precoGasolina').value = dados.precoGasolina || '';
-                document.getElementById('consumo').value = dados.consumo || '';
-            }
+        // =====================================================
+        // CÁLCULOS ACUMULADOS — Soma de TODOS os registros
+        // =====================================================
+        function calcularAcumulado() {
+            if (registros.length === 0) return null;
+
+            let kmTotal = 0, faturamentoTotal = 0, custoGasolinaTotal = 0;
+            let rateioFixosTotal = 0, horasTotais = 0, lucroTotal = 0;
+
+            // SOMA todos os registros salvos
+            registros.forEach(r => {
+                kmTotal            += r.kmRodado;
+                faturamentoTotal   += r.faturamentoBruto;
+                custoGasolinaTotal += r.custoGasolina;
+                rateioFixosTotal   += r.rateioFixos;
+                horasTotais        += r.horasProporcionais;
+                lucroTotal         += r.lucroLiquido;
+            });
+
+            const custoTotal     = custoGasolinaTotal + rateioFixosTotal;
+            const ganhoPorKm     = kmTotal > 0 ? faturamentoTotal / kmTotal : 0;
+            const cetPorKm       = kmTotal > 0 ? custoTotal / kmTotal : 0;
+            const lucroPorKm     = ganhoPorKm - cetPorKm;
+            const custoPorHora   = horasTotais > 0 ? custoTotal / horasTotais : 0;
+
+            return {
+                dias: registros.length,
+                kmTotal, faturamentoTotal, custoGasolinaTotal,
+                rateioFixosTotal, custoTotal, horasTotais, lucroTotal,
+                ganhoPorKm, cetPorKm, lucroPorKm, custoPorHora
+            };
         }
 
-        function limparDados() {
-            if (confirm('Tem certeza que deseja limpar todos os dados salvos?')) {
-                localStorage.removeItem('controleGanhos');
-                location.reload();
-            }
+        // =====================================================
+        // PERSISTÊNCIA
+        // =====================================================
+        function salvarRegistros() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(registros)); }
+            catch (e) { mostrarToast('Erro ao salvar dados.', 'erro'); }
         }
 
-        // Calcular automaticamente ao mudar qualquer campo
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('change', calcular);
-            input.addEventListener('input', calcular);
+        function carregarRegistros() {
+            try {
+                const dados = localStorage.getItem(STORAGE_KEY);
+                registros = dados ? JSON.parse(dados) : [];
+                registros.sort((a, b) => a.data.localeCompare(b.data));
+            } catch (e) { registros = []; }
+        }
+
+        // =====================================================
+        // TOAST
+        // =====================================================
+        function mostrarToast(msg, tipo = 'sucesso') {
+            const container = $('#toastContainer');
+            const toast = document.createElement('div');
+            const icones = { sucesso: 'fa-circle-check', erro: 'fa-circle-xmark', info: 'fa-circle-info' };
+            const cores = {
+                sucesso: 'border-green/30 bg-green/10 text-green',
+                erro:    'border-red/30 bg-red/10 text-red',
+                info:    'border-blue/30 bg-blue/10 text-blue',
+            };
+            toast.className = `toast flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-medium shadow-lg ${cores[tipo] || cores.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icones[tipo] || icones.info}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // =====================================================
+        // MODAIS
+        // =====================================================
+        function mostrarModal(msg, onConfirm) {
+            $('#modalMessage').textContent = msg;
+            const m = $('#confirmModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            modalCallback = onConfirm;
+        }
+        function esconderModal() {
+            const m = $('#confirmModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            modalCallback = null;
+        }
+        $('#modalCancel').addEventListener('click', esconderModal);
+        $('#modalOverlay').addEventListener('click', esconderModal);
+        $('#modalConfirm').addEventListener('click', () => {
+            if (typeof modalCallback === 'function') modalCallback();
+            esconderModal();
         });
+
+        // Modal custos fixos
+        $('#btnVerCustos').addEventListener('click', () => {
+            const m = $('#costsModal'); m.classList.remove('hidden'); m.classList.add('flex');
+        });
+        $('#costsClose').addEventListener('click', () => {
+            const m = $('#costsModal'); m.classList.add('hidden'); m.classList.remove('flex');
+        });
+        $('#costsOverlay').addEventListener('click', () => {
+            const m = $('#costsModal'); m.classList.add('hidden'); m.classList.remove('flex');
+        });
+
+        // =====================================================
+        // ANIMAÇÃO DE CONTAGEM
+        // =====================================================
+        function animarValor(el, valorFinal, prefixo = '', sufixo = '', dec = 2, dur = 700) {
+            const inicio = performance.now();
+            function passo(agora) {
+                const p = Math.min((agora - inicio) / dur, 1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                const atual = valorFinal * ease;
+                el.textContent = prefixo + fmtNum(atual, dec) + sufixo;
+                if (p < 1) { requestAnimationFrame(passo); }
+                else {
+                    el.textContent = prefixo + fmtNum(valorFinal, dec) + sufixo;
+                    el.classList.add('anim-count-pulse');
+                    setTimeout(() => el.classList.remove('anim-count-pulse'), 300);
+                }
+            }
+            requestAnimationFrame(passo);
+        }
+
+        // =====================================================
+        // BADGE DE INCREMENTO (mostra o que foi adicionado agora)
+        // =====================================================
+        function mostrarBadge(el, valor, prefixo = '+') {
+            if (!ultimoRegistroAdicionado || valor === 0) {
+                el.classList.add('hidden'); return;
+            }
+            el.classList.remove('hidden');
+            el.textContent = prefixo + fmtNum(valor, valor >= 100 ? 0 : 2);
+            if (valor > 0) { el.className = 'badge-add positive text-xs'; }
+            else if (valor < 0) { el.className = 'badge-add negative text-xs'; }
+            else { el.classList.add('hidden'); }
+        }
+
+        // =====================================================
+        // RENDERIZAR DASHBOARD
+        // =====================================================
+        function renderizarDashboard() {
+            const dados = calcularAcumulado();
+
+            if (!dados) {
+                $('#dashboardSection').classList.add('hidden');
+                $('#emptyState').classList.remove('hidden');
+                $('#historicoSection').classList.add('hidden');
+                $('#feedbackUltimo').classList.add('hidden');
+                return;
+            }
+
+            $('#dashboardSection').classList.remove('hidden');
+            $('#emptyState').classList.add('hidden');
+            $('#historicoSection').classList.remove('hidden');
+
+            // --- Feedback do último registro ---
+            if (ultimoRegistroAdicionado) {
+                const fb = $('#feedbackUltimo');
+                fb.classList.remove('hidden');
+                // Recriar animação
+                fb.style.animation = 'none';
+                fb.offsetHeight; // reflow
+                fb.style.animation = '';
+
+                $('#feedbackData').textContent = fmtDataFull(ultimoRegistroAdicionado.data);
+                $('#fbKm').textContent = fmtNum(ultimoRegistroAdicionado.kmRodado, 0);
+                $('#fbFat').textContent = fmtMoeda(ultimoRegistroAdicionado.faturamentoBruto);
+                const custoDia = ultimoRegistroAdicionado.custoGasolina + ultimoRegistroAdicionado.rateioFixos;
+                $('#fbCusto').textContent = fmtMoeda(custoDia);
+                const fbLucro = $('#fbLucro');
+                fbLucro.textContent = fmtMoeda(ultimoRegistroAdicionado.lucroLiquido);
+                fbLucro.className = 'text-sm font-bold ' + (ultimoRegistroAdicionado.lucroLiquido >= 0 ? 'text-green' : 'text-red');
+            } else if (registros.length > 0) {
+                // Mostrar o último existente (sem animação de "novo")
+                const ultimo = registros[registros.length - 1];
+                $('#feedbackUltimo').classList.remove('hidden');
+                $('#feedbackData').textContent = fmtDataFull(ultimo.data);
+                $('#fbKm').textContent = fmtNum(ultimo.kmRodado, 0);
+                $('#fbFat').textContent = fmtMoeda(ultimo.faturamentoBruto);
+                $('#fbCusto').textContent = fmtMoeda(ultimo.custoGasolina + ultimo.rateioFixos);
+                const fbLucro = $('#fbLucro');
+                fbLucro.textContent = fmtMoeda(ultimo.lucroLiquido);
+                fbLucro.className = 'text-sm font-bold ' + (ultimo.lucroLiquido >= 0 ? 'text-green' : 'text-red');
+            }
+
+            // --- Resumo ---
+            const pD = fmtData(registros[0].data);
+            const uD = fmtData(registros[registros.length - 1].data);
+            $('#resumoTexto').textContent = `${dados.dias} dia${dados.dias > 1 ? 's' : ''} acumulado${dados.dias > 1 ? 's' : ''} | ${pD} - ${uD}`;
+
+            // --- KPIs com animação ---
+            animarValor($('#kpiKmRodado'), dados.kmTotal, '', ' km', 0);
+            $('#kpiKmMedia').textContent = fmtNum(dados.kmTotal / dados.dias, 0) + ' km/dia';
+            mostrarBadge($('#badgeKm'), ultimoRegistroAdicionado ? ultimoRegistroAdicionado.kmRodado : 0, '+');
+
+            animarValor($('#kpiGanhoKm'), dados.ganhoPorKm, 'R$ ', '', 2);
+
+            // Meta ganho/KM
+            const gm = $('#kpiGanhoKmMeta');
+            const cg = $('#cardGanhoKm');
+            if (dados.ganhoPorKm >= META_POR_KM) {
+                gm.textContent = 'Meta atingida!'; gm.className = 'text-[10px] text-green font-medium';
+                cg.classList.add('glow-green'); cg.classList.remove('glow-red');
+            } else {
+                gm.textContent = 'Abaixo da meta'; gm.className = 'text-[10px] text-red';
+                cg.classList.remove('glow-green');
+                cg.classList.toggle('glow-red', dados.ganhoPorKm < ALARME_POR_KM);
+            }
+
+            animarValor($('#kpiCetKm'), dados.cetPorKm, 'R$ ', '', 2);
+
+            // Lucro/KM
+            const lk = $('#kpiLucroKm');
+            const cl = $('#cardLucroKm');
+            animarValor(lk, dados.lucroPorKm, 'R$ ', '', 2);
+            if (dados.lucroPorKm >= 0) {
+                lk.className = 'text-xl sm:text-2xl font-bold text-green';
+                cl.classList.add('glow-green'); cl.classList.remove('glow-red');
+            } else {
+                lk.className = 'text-xl sm:text-2xl font-bold text-red';
+                cl.classList.remove('glow-green'); cl.classList.add('glow-red');
+            }
+
+            animarValor($('#kpiCustoHora'), dados.custoPorHora, 'R$ ', '', 2);
+            $('#kpiHorasInfo').textContent = fmtNum(dados.horasTotais, 1) + 'h trabalhadas';
+
+            // --- Alerta ---
+            const at = $('#kpiAlertaTexto');
+            const as = $('#kpiAlertaSubtexto');
+            const ca = $('#cardAlerta');
+            if (dados.ganhoPorKm >= META_POR_KM) {
+                at.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Operacao Saudavel';
+                at.className = 'text-sm font-bold text-green';
+                as.textContent = 'Ganho/KM na meta ou acima';
+                as.className = 'text-[10px] mt-1 text-green/60';
+                ca.classList.add('glow-green'); ca.classList.remove('glow-red');
+            } else if (dados.ganhoPorKm >= ALARME_POR_KM) {
+                at.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i>Atencao';
+                at.className = 'text-sm font-bold text-yellow';
+                as.textContent = 'Ganho/KM entre R$ 1,75 e R$ 1,80';
+                as.className = 'text-[10px] mt-1 text-yellow/60';
+                ca.classList.remove('glow-green', 'glow-red');
+            } else {
+                at.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Alerta Critico';
+                at.className = 'text-sm font-bold text-red';
+                as.textContent = 'Ganho/KM abaixo de R$ 1,75!';
+                as.className = 'text-[10px] mt-1 text-red/60';
+                ca.classList.add('glow-red'); ca.classList.remove('glow-green');
+            }
+
+            // --- Resultado Geral ---
+            const lt = $('#kpiLucroTotal');
+            const cr = $('#cardResultadoGeral');
+            animarValor(lt, dados.lucroTotal, 'R$ ', '', 2, 900);
+
+            if (dados.lucroTotal >= 0) {
+                lt.className = 'text-3xl sm:text-4xl font-bold tracking-tight text-blue';
+                cr.classList.add('glow-blue'); cr.classList.remove('glow-red');
+            } else {
+                lt.className = 'text-3xl sm:text-4xl font-bold tracking-tight text-red';
+                cr.classList.remove('glow-blue'); cr.classList.add('glow-red');
+            }
+
+            // Badge de incremento no lucro total
+            if (ultimoRegistroAdicionado) {
+                mostrarBadge($('#badgeLucroTotal'), ultimoRegistroAdicionado.lucroLiquido,
+                    ultimoRegistroAdicionado.lucroLiquido >= 0 ? '+' : '');
+            } else {
+                $('#badgeLucroTotal').classList.add('hidden');
+            }
+
+            // Detalhamento financeiro
+            $('#detFatTotal').textContent = fmtMoeda(dados.faturamentoTotal);
+            $('#detCustoTotal').textContent = fmtMoeda(dados.custoTotal);
+            $('#detCombTotal').textContent = fmtMoeda(dados.custoGasolinaTotal);
+
+            // Tendência
+            const tend = $('#resultadoTendencia');
+            if (dados.dias >= 4) {
+                const metade = Math.floor(registros.length / 2);
+                const rec = registros.slice(-Math.min(3, metade));
+                const ant = registros.slice(-Math.min(6, registros.length), -Math.min(3, metade));
+                if (ant.length > 0) {
+                    const mr = rec.reduce((s, r) => s + r.lucroLiquido, 0) / rec.length;
+                    const ma = ant.reduce((s, r) => s + r.lucroLiquido, 0) / ant.length;
+                    tend.classList.remove('hidden'); tend.classList.add('flex');
+                    if (mr > ma) {
+                        tend.innerHTML = '<i class="fa-solid fa-arrow-up text-[10px]"></i> Tendencia positiva';
+                        tend.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green/10 text-green border border-green/20';
+                    } else if (mr < ma) {
+                        tend.innerHTML = '<i class="fa-solid fa-arrow-down text-[10px]"></i> Tendencia negativa';
+                        tend.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-red/10 text-red border border-red/20';
+                    } else {
+                        tend.innerHTML = '<i class="fa-solid fa-minus text-[10px]"></i> Estavel';
+                        tend.className = 'flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-base-600 text-base-300 border border-base-500';
+                    }
+                }
+            } else { tend.classList.add('hidden'); tend.classList.remove('flex'); }
+
+            // Barra de meta
+            const pct = Math.min((dados.ganhoPorKm / META_POR_KM) * 100, 150);
+            $('#metaBarra').style.width = pct + '%';
+            $('#metaPercentual').textContent = fmtNum(pct, 0) + '%';
+            if (pct >= 100) {
+                $('#metaBarra').style.background = 'linear-gradient(90deg, #00d68f, #00b377)';
+                $('#metaDescricao').textContent = 'Meta de R$ 1,80/KM atingida. Parabens!';
+                $('#metaDescricao').className = 'text-[10px] text-green/70';
+            } else if (pct >= 95) {
+                $('#metaBarra').style.background = 'linear-gradient(90deg, #ffb830, #e6a020)';
+                $('#metaDescricao').textContent = 'Quase na meta. Faltam ' + fmtNum(META_POR_KM - dados.ganhoPorKm, 2) + ' por KM.';
+                $('#metaDescricao').className = 'text-[10px] text-yellow/70';
+            } else {
+                $('#metaBarra').style.background = 'linear-gradient(90deg, #ff4757, #cc2235)';
+                $('#metaDescricao').textContent = 'Abaixo da meta. Faltam ' + fmtNum(META_POR_KM - dados.ganhoPorKm, 2) + ' por KM.';
+                $('#metaDescricao').className = 'text-[10px] text-red/70';
+            }
+
+            // Gráfico e histórico
+            renderizarGrafico();
+            renderizarHistorico();
+        }
+
+        // =====================================================
+        // GRÁFICO DE BARRAS
+        // =====================================================
+        function renderizarGrafico() {
+            const c = $('#barChart');
+            c.innerHTML = '';
+            const ultimos = registros.slice(-12);
+            if (!ultimos.length) return;
+            const maxAbs = Math.max(...ultimos.map(r => Math.abs(r.lucroLiquido)), 1);
+
+            ultimos.forEach((reg, i) => {
+                const col = document.createElement('div');
+                col.className = 'flex-1 flex flex-col items-center gap-1 min-w-0';
+                const alt = Math.max((Math.abs(reg.lucroLiquido) / maxAbs) * 100, 4);
+                const cor = reg.lucroLiquido >= 0 ? '#00d68f' : '#ff4757';
+                const bar = document.createElement('div');
+                bar.className = 'bar-chart-bar w-full cursor-pointer relative group';
+                bar.style.height = '0%';
+                bar.style.background = cor;
+                bar.title = `${fmtDataFull(reg.data)}: ${fmtMoeda(reg.lucroLiquido)}`;
+                const tip = document.createElement('div');
+                tip.className = 'absolute -top-8 left-1/2 -translate-x-1/2 bg-base-500 text-base-100 text-[9px] font-medium px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10';
+                tip.textContent = fmtMoeda(reg.lucroLiquido);
+                bar.appendChild(tip);
+                const lbl = document.createElement('span');
+                lbl.className = 'bar-label text-[9px] text-base-400 leading-none';
+                lbl.textContent = fmtData(reg.data);
+                col.appendChild(bar); col.appendChild(lbl); c.appendChild(col);
+                requestAnimationFrame(() => {
+                    setTimeout(() => { bar.style.height = alt + '%'; }, i * 60);
+                });
+            });
+        }
+
+        // =====================================================
+        // HISTÓRICO
+        // =====================================================
+        function renderizarHistorico() {
+            const lista = $('#historicoLista');
+            lista.innerHTML = '';
+            const inv = [...registros].reverse();
+
+            inv.forEach((reg, idx) => {
+                const realIdx = registros.length - 1 - idx;
+                const lc = reg.lucroLiquido >= 0 ? 'text-green' : 'text-red';
+                const row = document.createElement('div');
+                row.className = 'history-row card px-4 py-3 flex items-center gap-3 anim-slide-up';
+                row.style.animationDelay = Math.min(idx * 0.04, 0.4) + 's';
+                row.innerHTML = `
+                    <div class="flex-shrink-0 w-11 text-center">
+                        <p class="text-xs font-bold text-base-100">${fmtData(reg.data).split('/')[0]}</p>
+                        <p class="text-[9px] text-base-400">${fmtData(reg.data).split('/')[1]}</p>
+                    </div>
+                    <div class="flex-1 min-w-0 grid grid-cols-3 gap-x-2 text-[11px]">
+                        <div><p class="text-base-400">KM</p><p class="text-base-100 font-medium">${fmtNum(reg.kmRodado, 0)}</p></div>
+                        <div><p class="text-base-400">Fatur.</p><p class="text-base-100 font-medium">${fmtMoeda(reg.faturamentoBruto)}</p></div>
+                        <div><p class="text-base-400">Lucro</p><p class="font-bold ${lc}">${fmtMoeda(reg.lucroLiquido)}</p></div>
+                    </div>
+                    <button class="btn-delete flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-base-400 text-xs" data-idx="${realIdx}" aria-label="Excluir registro de ${fmtDataFull(reg.data)}">
+                        <i class="fa-solid fa-trash-can pointer-events-none"></i>
+                    </button>`;
+                lista.appendChild(row);
+            });
+
+            lista.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const i = parseInt(this.dataset.idx);
+                    const r = registros[i];
+                    if (!r) return;
+                    mostrarModal(
+                        `Excluir registro de ${fmtDataFull(r.data)} (${fmtNum(r.kmRodado, 0)} km)? O acumulado sera recalculado automaticamente.`,
+                        () => excluirRegistro(i)
+                    );
+                });
+            });
+        }
+
+        // =====================================================
+        // AÇÕES
+        // =====================================================
+        function handleRegistro(e) {
+            e.preventDefault();
+            limparErros();
+
+            const data          = $('#inputData').value || hojeISO();
+            const kmInicial     = parseFloat($('#inputKmInicial').value);
+            const kmFinal       = parseFloat($('#inputKmFinal').value);
+            const faturamento   = parseFloat($('#inputFaturamento').value);
+            const precoGasolina = parseFloat($('#inputGasolina').value);
+
+            let ok = true;
+            if (isNaN(kmInicial) || kmInicial < 0) { mostrarErro('erroKmInicial', 'KM invalido'); ok = false; }
+            if (isNaN(kmFinal) || kmFinal <= 0) { mostrarErro('erroKmFinal', 'KM invalido'); ok = false; }
+            if (!isNaN(kmInicial) && !isNaN(kmFinal) && kmFinal <= kmInicial) { mostrarErro('erroKmFinal', 'KM final deve ser maior'); ok = false; }
+            if (isNaN(faturamento) || faturamento <= 0) { mostrarErro('erroFaturamento', 'Valor invalido'); ok = false; }
+            if (isNaN(precoGasolina) || precoGasolina <= 0) { mostrarErro('erroGasolina', 'Valor invalido'); ok = false; }
+
+            if (ok && registros.length > 0) {
+                const ultimo = registros[registros.length - 1];
+                if (kmInicial !== ultimo.kmFinal && kmInicial < ultimo.kmFinal) {
+                    mostrarToast(`Atencao: KM inicial (${fmtNum(kmInicial,0)}) menor que ultimo KM final (${fmtNum(ultimo.kmFinal,0)}). Verifique o odometro.`, 'info');
+                }
+            }
+
+            if (!ok) return;
+
+            // Calcular este dia
+            const calc = calcularDia(kmInicial, kmFinal, faturamento, precoGasolina);
+
+            // Criar objeto do registro
+            const registro = {
+                id: Date.now(),
+                data, kmInicial, kmFinal,
+                faturamentoBruto: faturamento,
+                precoGasolina,
+                ...calc
+            };
+
+            // MARCAR como último adicionado (para badges)
+            ultimoRegistroAdicionado = registro;
+
+            // ADICIONAR aos registros existentes (soma acumulativa)
+            registros.push(registro);
+            registros.sort((a, b) => a.data.localeCompare(b.data));
+
+            // SALVAR no LocalStorage (persiste ao fechar o navegador)
+            salvarRegistros();
+
+            // RECALCULAR e RENDERIZAR tudo automaticamente
+            renderizarDashboard();
+
+            // Feedback visual no botão
+            const btn = $('#btnRegistrar');
+            btn.classList.add('sucesso-flash');
+            btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i>Saved!';
+            setTimeout(() => {
+                btn.classList.remove('sucesso-flash');
+                btn.innerHTML = '<i class="fa-solid fa-plus mr-2"></i>Registrar Dia';
+            }, 1200);
+
+            // Toast com o que foi adicionado
+            const sinal = calc.lucroLiquido >= 0 ? '+' : '';
+            mostrarToast(
+                `Dia salvo! ${fmtNum(calc.kmRodado, 0)} km | Lucro do dia: ${sinal}${fmtMoeda(calc.lucroLiquido)}`,
+                calc.lucroLiquido >= 0 ? 'sucesso' : 'info'
+            );
+
+            // Preparar formulário para o próximo dia
+            // O KM Final de hoje vira o KM Inicial de amanhã
+            $('#inputKmInicial').value = kmFinal;
+            $('#inputKmFinal').value = '';
+            $('#inputFaturamento').value = '';
+            // Manter preço da gasolina (muda pouco no dia a dia)
+            $('#inputData').value = hojeISO();
+
+            // Foco automático no campo KM Final (o motorista só precisa digitar esse)
+            $('#inputKmFinal').focus();
+        }
+
+        function excluirRegistro(idx) {
+            if (idx < 0 || idx >= registros.length) return;
+            registros.splice(idx, 1);
+            ultimoRegistroAdicionado = null; // Não mostra badge de incremento ao excluir
+            salvarRegistros();
+            renderizarDashboard();
+
+            // Se ainda há registros, atualizar KM Inicial do form
+            if (registros.length > 0) {
+                $('#inputKmInicial').value = registros[registros.length - 1].kmFinal;
+                $('#inputGasolina').value = registros[registros.length - 1].precoGasolina;
+            } else {
+                $('#inputKmInicial').value = '';
+                $('#inputGasolina').value = '';
+            }
+
+            mostrarToast('Registro excluido. Acumulado recalculado.', 'info');
+        }
+
+        function limparTudo() {
+            mostrarModal(
+                'Apagar TODOS os registros? O acumulado sera zerado. Esta acao nao pode ser desfeita.',
+                () => {
+                    registros = [];
+                    ultimoRegistroAdicionado = null;
+                    salvarRegistros();
+                    renderizarDashboard();
+                    $('#inputKmInicial').value = '';
+                    $('#inputKmFinal').value = '';
+                    $('#inputFaturamento').value = '';
+                    $('#inputGasolina').value = '';
+                    $('#inputData').value = hojeISO();
+                    mostrarToast('Todos os registros foram apagados.', 'info');
+                }
+            );
+        }
+
+        // =====================================================
+        // VALIDAÇÃO
+        // =====================================================
+        function mostrarErro(id, msg) {
+            const el = $('#' + id); el.textContent = msg; el.classList.remove('hidden');
+        }
+        function limparErros() {
+            ['erroKmInicial','erroKmFinal','erroFaturamento','erroGasolina'].forEach(id => {
+                const el = $('#' + id); el.textContent = ''; el.classList.add('hidden');
+            });
+        }
+
+        // =====================================================
+        // INICIALIZAÇÃO
+        // =====================================================
+        function init() {
+            $('#inputData').value = hojeISO();
+
+            // Carregar dados SALVOS do LocalStorage
+            carregarRegistros();
+
+            // Se já existem registros salvos, pré-preencher o formulário
+            if (registros.length > 0) {
+                const ultimo = registros[registros.length - 1];
+                $('#inputKmInicial').value = ultimo.kmFinal;
+                $('#inputGasolina').value = ultimo.precoGasolina;
+            }
+
+            // Não mostrar badge de "novo" ao abrir (dados já existiam)
+            ultimoRegistroAdicionado = null;
+
+            // Renderizar tudo com os dados acumulados
+            renderizarDashboard();
+
+            // Event listeners
+            $('#formRegistro').addEventListener('submit', handleRegistro);
+            $('#btnLimparTudo').addEventListener('click', limparTudo);
+
+            // Fechar modais com Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    esconderModal();
+                    $('#costsModal').classList.add('hidden');
+                    $('#costsModal').classList.remove('flex');
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
     </script>
 </body>
 </html>
